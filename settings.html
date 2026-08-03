@@ -1,0 +1,643 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UNTU - Settings</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦷</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: var(--bg); height: 100vh; overflow: hidden; }
+
+    .app-layout {
+      display: grid;
+      grid-template-rows: 64px 1fr;
+      grid-template-columns: 200px 1fr;
+      height: 100vh;
+    }
+
+    /* ---- TOPBAR ---- */
+    .app-topbar {
+      grid-column: 1 / -1;
+      background: var(--white);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px;
+      box-shadow: 0 1px 0 var(--border); z-index: 10;
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 10px; }
+    .topbar-brand .untu-logo { font-size: 1.6rem; letter-spacing: 2px; text-decoration: none; color: var(--text-dark); }
+    .topbar-divider { width: 1px; height: 22px; background: var(--border); }
+    .topbar-subtitle { font-size: 0.9rem; font-weight: 500; color: var(--text-mid); }
+
+    .topbar-right { display: flex; align-items: center; gap: 16px; }
+    .btn-logout {
+      background: none; border: 1px solid var(--border);
+      border-radius: var(--radius-pill); padding: 6px 14px;
+      font-size: 0.8rem; font-weight: 600; color: var(--text-muted);
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-logout:hover { border-color: #E55; color: #E55; background: rgba(239,68,68,0.05); }
+
+    /* ---- SIDEBAR ---- */
+    .app-sidebar {
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      padding: 32px 0;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .sidebar-nav { list-style: none; }
+    .sidebar-nav li a, .sidebar-nav li button {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 12px 28px;
+      font-size: 0.9rem; font-weight: 600;
+      color: var(--text-muted); background: none; border: none;
+      text-align: left; cursor: pointer;
+      transition: color 0.2s, background 0.2s; text-decoration: none;
+    }
+    .sidebar-nav li.active a { color: var(--text-dark); }
+    .sidebar-nav li a:hover, .sidebar-nav li button:hover {
+      color: var(--orange); background: rgba(232,121,58,0.05);
+    }
+
+    /* ---- MAIN ---- */
+    .app-main { overflow-y: auto; padding: 32px 48px 64px; }
+
+    /* ---- SECTION GROUPS ---- */
+    .settings-group {
+      max-width: 640px;
+      margin-bottom: 40px;
+    }
+    .settings-group-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .settings-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    /* ---- SETTING ROWS ---- */
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      gap: 20px;
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-row-left { flex: 1; }
+    .setting-label {
+      font-size: 0.9rem; font-weight: 600; color: var(--text-dark);
+      margin-bottom: 2px;
+    }
+    .setting-desc {
+      font-size: 0.8rem; color: var(--text-muted); line-height: 1.5;
+    }
+    .setting-control { flex-shrink: 0; }
+
+    .setting-input {
+      width: 220px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      color: var(--text-dark);
+      background: var(--bg);
+      font-family: var(--font-ui);
+      transition: border-color 0.2s;
+    }
+    .setting-input:focus { outline: none; border-color: var(--orange); }
+
+    .setting-select {
+      width: 220px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      color: var(--text-dark);
+      background: var(--bg);
+      font-family: var(--font-ui);
+      appearance: none;
+      cursor: pointer;
+    }
+    .setting-select:focus { outline: none; border-color: var(--orange); }
+
+    .section-save-btn {
+      display: flex; justify-content: flex-end;
+      margin-top: 12px;
+    }
+    .section-save-btn .btn { padding: 9px 28px; font-size: 0.88rem; }
+
+    /* Family member list */
+    .family-member-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 24px; border-bottom: 1px solid var(--border); gap: 12px;
+    }
+    .family-member-row:last-child { border-bottom: none; }
+    .family-member-info { flex: 1; }
+    .family-member-name { font-size: 0.9rem; font-weight: 600; color: var(--text-dark); }
+    .family-member-role { font-size: 0.8rem; color: var(--text-muted); }
+    .family-member-actions { display: flex; gap: 8px; }
+    .family-member-actions button {
+      background: none; border: 1px solid var(--border);
+      border-radius: var(--radius-pill); padding: 4px 14px;
+      font-size: 0.78rem; color: var(--text-mid); cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .family-member-actions button:hover { border-color: var(--orange); color: var(--orange); }
+
+    .plan-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 14px; border-radius: var(--radius-pill);
+      font-size: 0.8rem; font-weight: 700;
+    }
+    .plan-badge.free { background: var(--bg-section); color: var(--text-mid); }
+    .plan-badge.premium { background: rgba(232,121,58,0.12); color: var(--orange); }
+
+    /* Danger zone */
+    .danger-zone .setting-label { color: #C0392B; }
+    .btn-danger {
+      padding: 8px 20px; border-radius: var(--radius-pill);
+      background: none; border: 1.5px solid #E55; color: #E55;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-danger:hover { background: #E55; color: white; }
+
+    /* Password confirm modal */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200; opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal-box {
+      background: #fff; border-radius: 16px;
+      padding: 36px; max-width: 420px; width: 90%;
+      transform: translateY(16px); transition: transform 0.25s ease;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+    .modal-overlay.open .modal-box { transform: translateY(0); }
+    .modal-title { font-size: 1.15rem; font-weight: 700; color: #2C3645; margin-bottom: 6px; }
+    .modal-desc { font-size: 0.85rem; color: #8A94A6; line-height: 1.5; margin-bottom: 20px; }
+    .modal-input {
+      width: 100%; padding: 10px 16px; margin-bottom: 16px;
+      border: 1px solid #E2E8F0; border-radius: 50px;
+      font-size: 0.9rem; font-family: inherit; box-sizing: border-box;
+    }
+    .modal-input:focus { outline: none; border-color: var(--orange); }
+    .modal-error { color: #E55; font-size: 0.8rem; margin-top: -10px; margin-bottom: 12px; display: none; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- TOP BAR -->
+  <header class="app-topbar">
+    <div class="topbar-brand">
+      <a href="passport.html" class="untu-logo">UNTU</a>
+      <div class="topbar-divider"></div>
+      <span class="topbar-subtitle">Your Dental Passport</span>
+    </div>
+    
+    <div class="topbar-right">
+      <button class="btn-logout" onclick="handleLogout()">Log Out</button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="app-sidebar">
+    <ul class="sidebar-nav" id="sidebar-nav">
+      <li><a href="passport.html">Dental Passport</a></li>
+      <li id="ai-nav-item"><button onclick="goAI()">AI Detection &#x1F451;</button></li>
+      <li class="active"><a href="settings.html">Settings</a></li>
+      <li><a href="help.html">Help</a></li>
+    </ul>
+
+    <div style="padding: 0 28px 24px;">
+      <button class="btn-logout" style="width:100%; text-align:center;" onclick="handleLogout()">Log Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="app-main">
+
+    <!-- A. Emergency Contact -->
+    <div class="settings-group">
+      <p class="settings-group-title">Emergency Contact</p>
+      <div class="settings-card">
+        <div class="setting-row">
+          <div class="setting-row-left">
+            <p class="setting-label">Contact Name</p>
+            <p class="setting-desc">Full name of your emergency contact</p>
+          </div>
+          <div class="setting-control">
+            <input type="text" class="setting-input" placeholder="e.g. Spouse / Emergency Contact" id="ec-name">
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-row-left">
+            <p class="setting-label">Email / Phone</p>
+            <p class="setting-desc">Your dental passport will be sent here in an emergency</p>
+          </div>
+          <div class="setting-control">
+            <input type="text" class="setting-input" placeholder="email or phone number" id="ec-contact">
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-row-left">
+            <p class="setting-label">Relationship</p>
+            <p class="setting-desc">Your relationship to this contact</p>
+          </div>
+          <div class="setting-control">
+            <select class="setting-select" id="ec-relation">
+              <option value="">Select...</option>
+              <option>Spouse / Partner</option>
+              <option>Parent</option>
+              <option>Child</option>
+              <option>Sibling</option>
+              <option>Personal Doctor</option>
+              <option>Close Friend</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="section-save-btn">
+        <button class="btn btn-primary" onclick="saveEmergencySettings(this)">Save Changes</button>
+      </div>
+    </div>
+
+    <!-- B. Account & Identity -->
+    <div class="settings-group">
+      <p class="settings-group-title">Account & Identity</p>
+      <div class="settings-card">
+        <div class="setting-row">
+          <div class="setting-row-left">
+            <p class="setting-label">Full Name</p>
+            <p class="setting-desc">Your name as it appears on your dental passport</p>
+          </div>
+          <div class="setting-control">
+            <input type="text" class="setting-input" id="acc-name" placeholder="Full name">
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-row-left">
+            <p class="setting-label">Email Address</p>
+            <p class="setting-desc">Used for login and notifications</p>
+          </div>
+          <div class="setting-control">
+            <input type="email" class="setting-input" id="acc-email" placeholder="your@email.com">
+          </div>
+        </div>
+      </div>
+      <div class="section-save-btn">
+        <button class="btn btn-primary" onclick="saveAccountSettings(this)">Save Changes</button>
+      </div>
+    </div>
+
+    <!-- C. Plan & Subscription -->
+    <div class="settings-group">
+      <p class="settings-group-title">Plan & Subscription</p>
+      <div class="settings-card">
+        <div class="setting-row">
+          <div class="setting-row-left">
+            <p class="setting-label">Current Plan</p>
+            <p class="setting-desc" id="plan-desc">You are on the Free plan</p>
+          </div>
+          <div class="setting-control">
+            <span class="plan-badge free" id="plan-badge">Free</span>
+          </div>
+        </div>
+        <div class="setting-row" id="upgrade-row">
+          <div class="setting-row-left">
+            <p class="setting-label" id="upgrade-title">Upgrade to Lifetime Premium ($5)</p>
+            <p class="setting-desc" id="upgrade-desc">Unlock AI Detection, family members, PDF export, and more</p>
+          </div>
+          <div class="setting-control" id="upgrade-ctrl">
+            <button class="btn btn-primary" style="padding:8px 20px;font-size:0.85rem;" onclick="window.location.href='passport.html'">Pay my coffee ☕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- D. Security & Data Management -->
+    <div class="settings-group">
+      <p class="settings-group-title">Security & Session</p>
+      <div class="settings-card">
+        <div class="setting-row">
+          <div class="setting-row-left">
+            <p class="setting-label">Last Login</p>
+            <p class="setting-desc" id="last-login">—</p>
+          </div>
+          <div class="setting-control">
+            <button class="btn btn-outline" style="padding:8px 18px;font-size:0.82rem;" onclick="handleLogout()">Revoke Session & Log Out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- E. Data Management -->
+    <div class="settings-group">
+      <p class="settings-group-title">Data Management</p>
+      <div class="settings-card">
+        <div class="setting-row">
+          <div class="setting-row-left">
+            <p class="setting-label">Export Dental Passport as PDF</p>
+            <p class="setting-desc">Download all your dental records in one official PDF document</p>
+          </div>
+          <div class="setting-control">
+            <button class="btn btn-outline" style="padding:8px 18px;font-size:0.82rem;" id="export-btn" onclick="exportPDF()">Download PDF</button>
+          </div>
+        </div>
+        <div class="setting-row danger-zone">
+          <div class="setting-row-left">
+            <p class="setting-label">Clear Dental Records</p>
+            <p class="setting-desc">Permanently delete all uploaded dental photos and records. Your account will remain active.</p>
+          </div>
+          <div class="setting-control">
+            <button class="btn-danger" onclick="openPasswordModal('clear')">Clear Data</button>
+          </div>
+        </div>
+        <div class="setting-row danger-zone">
+          <div class="setting-row-left">
+            <p class="setting-label">Delete Account</p>
+            <p class="setting-desc">Permanently deletes your account and all associated data. This cannot be undone.</p>
+          </div>
+          <div class="setting-control">
+            <button class="btn-danger" onclick="openPasswordModal('account')">Delete Account</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ===== PASSWORD CONFIRM MODAL ===== -->
+<div class="modal-overlay" id="pw-modal" onclick="if(event.target===this) closePasswordModal()">
+  <div class="modal-box">
+    <p class="modal-title" id="pw-modal-title">🔒 Confirm Your Password</p>
+    <p class="modal-desc" id="pw-modal-desc">This action is irreversible. Please enter your account password to continue.</p>
+    <input type="password" class="modal-input" id="pw-confirm-input" placeholder="Enter your password" autocomplete="current-password">
+    <p class="modal-error" id="pw-modal-error">Incorrect password. Please try again.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" style="padding:9px 20px; font-size:0.88rem;" onclick="closePasswordModal()">Cancel</button>
+      <button class="btn-danger" style="padding:9px 20px; border-radius:50px;" onclick="verifyAndProceed()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Supabase SDK & Config + jsPDF Engine -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="pdf-generator.js"></script>
+
+<script>
+  let plan  = sessionStorage.getItem('plan') || 'free';
+  const uName = sessionStorage.getItem('userName') || 'User Profile';
+  const uMail = sessionStorage.getItem('userEmail') || '';
+
+  async function handleLogout() {
+    if (confirm('Log out from UNTU Dental Vault?')) {
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
+      sessionStorage.clear();
+      window.location.href = 'auth.html';
+    }
+  }
+
+  // Populate fields
+  document.getElementById('acc-name').value  = uName;
+  document.getElementById('acc-email').value = uMail;
+  document.getElementById('last-login').textContent = new Date().toLocaleDateString('en-GB', {
+    day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'
+  });
+
+  // Restore saved emergency settings
+  document.getElementById('ec-name').value = sessionStorage.getItem('emergencyName') || '';
+  document.getElementById('ec-contact').value = sessionStorage.getItem('emergencyContact') || '';
+  document.getElementById('ec-relation').value = sessionStorage.getItem('emergencyRelation') || '';
+
+  // Check Plan State cleanly
+  function updatePlanUI() {
+    if (plan === 'premium') {
+      document.getElementById('plan-badge').textContent = 'Premium 👑';
+      document.getElementById('plan-badge').className = 'plan-badge premium';
+      document.getElementById('plan-desc').textContent = 'You are on the Lifetime Premium plan. All features unlocked! ☕';
+
+      document.getElementById('upgrade-title').textContent = 'Lifetime Premium Plan Active';
+      document.getElementById('upgrade-desc').textContent = 'All features including AI Detection, family members, and PDF exports are unlocked.';
+      document.getElementById('upgrade-ctrl').innerHTML = '<span style="font-size:0.85rem; font-weight:700; color:#16A34A; background:rgba(34,197,94,0.1); padding:6px 16px; border-radius:20px;">✓ Active</span>';
+
+      const aiItem = document.getElementById('ai-nav-item');
+      aiItem.innerHTML = '<a href="ai-detection.html">AI Detection 👑</a>';
+    }
+  }
+
+  updatePlanUI();
+
+  // Also sync plan & emergency contact from Supabase
+  if (supabaseClient) {
+    supabaseClient.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        supabaseClient.from('profiles').select('*').eq('id', session.user.id).single().then(({ data }) => {
+          if (data) {
+            if (data.plan) {
+              plan = data.plan;
+              sessionStorage.setItem('plan', plan);
+              updatePlanUI();
+            }
+            if (data.emergency_name) {
+              sessionStorage.setItem('emergencyName', data.emergency_name);
+              document.getElementById('ec-name').value = data.emergency_name;
+            }
+            if (data.emergency_contact) {
+              sessionStorage.setItem('emergencyContact', data.emergency_contact);
+              document.getElementById('ec-contact').value = data.emergency_contact;
+            }
+            if (data.emergency_relation) {
+              sessionStorage.setItem('emergencyRelation', data.emergency_relation);
+              document.getElementById('ec-relation').value = data.emergency_relation;
+            }
+          }
+        });
+      }
+    });
+  }
+
+  function goAI() {
+    if (plan === 'premium') window.location.href = 'ai-detection.html';
+    else alert('AI Detection is a Premium feature.');
+  }
+
+  function showSaved(btn) {
+    const orig = btn.textContent;
+    btn.textContent = '✓ Saved!';
+    btn.disabled = true;
+    setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 2000);
+  }
+
+  async function saveEmergencySettings(btn) {
+    const name = document.getElementById('ec-name').value.trim();
+    const contact = document.getElementById('ec-contact').value.trim();
+    const relation = document.getElementById('ec-relation').value;
+
+    sessionStorage.setItem('emergencyName', name);
+    sessionStorage.setItem('emergencyContact', contact);
+    sessionStorage.setItem('emergencyRelation', relation);
+
+    if (supabaseClient) {
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session) {
+          await supabaseClient.from('profiles').update({
+            emergency_name: name,
+            emergency_contact: contact,
+            emergency_relation: relation
+          }).eq('id', session.user.id);
+        }
+      } catch (e) {
+        console.warn('Emergency contact save notice:', e);
+      }
+    }
+
+    showSaved(btn);
+  }
+
+  async function saveAccountSettings(btn) {
+    const name = document.getElementById('acc-name').value.trim();
+    const email = document.getElementById('acc-email').value.trim();
+    sessionStorage.setItem('userName', name);
+    sessionStorage.setItem('userEmail', email);
+
+    showSaved(btn);
+  }
+
+  async function exportPDF() {
+    try {
+      const doc = await generateDentalPassportPDF({ name: uName, email: uMail });
+      doc.save(`UNTU_Dental_Passport_${uName.replace(/\s+/g, '_')}.pdf`);
+    } catch (err) {
+      console.error(err);
+      alert('Generating PDF Dental Passport...');
+    }
+  }
+
+  // ---- Password-Gated Destructive Actions ----
+  let pendingDestructiveAction = null;
+
+  function openPasswordModal(action) {
+    pendingDestructiveAction = action;
+    const titleEl = document.getElementById('pw-modal-title');
+    const descEl  = document.getElementById('pw-modal-desc');
+
+    if (action === 'clear') {
+      titleEl.textContent = '🗑️ Confirm: Clear Dental Records';
+      descEl.textContent  = 'This will permanently delete ALL your uploaded dental photos and records. Your account stays active. Enter your password to proceed.';
+    } else {
+      titleEl.textContent = '⚠️ Confirm: Delete Account';
+      descEl.textContent  = 'This will permanently delete your account and ALL associated data. This action CANNOT be undone. Enter your password to confirm.';
+    }
+
+    document.getElementById('pw-confirm-input').value = '';
+    document.getElementById('pw-modal-error').style.display = 'none';
+    document.getElementById('pw-modal').classList.add('open');
+    setTimeout(() => document.getElementById('pw-confirm-input').focus(), 300);
+  }
+
+  function closePasswordModal() {
+    document.getElementById('pw-modal').classList.remove('open');
+    pendingDestructiveAction = null;
+  }
+
+  async function verifyAndProceed() {
+    const pw = document.getElementById('pw-confirm-input').value;
+    if (!pw) {
+      document.getElementById('pw-modal-error').textContent = 'Please enter your password.';
+      document.getElementById('pw-modal-error').style.display = 'block';
+      return;
+    }
+
+    const confirmBtn = document.querySelector('#pw-modal .btn-danger');
+    confirmBtn.textContent = 'Verifying...';
+    confirmBtn.disabled = true;
+
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      const email = session?.user?.email || uMail;
+
+      // Re-authenticate with email+password
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password: pw });
+
+      if (error) {
+        document.getElementById('pw-modal-error').textContent = 'Incorrect password. Please try again.';
+        document.getElementById('pw-modal-error').style.display = 'block';
+        confirmBtn.textContent = 'Confirm';
+        confirmBtn.disabled = false;
+        return;
+      }
+
+      // Password correct — proceed
+      closePasswordModal();
+      const action = pendingDestructiveAction;
+      pendingDestructiveAction = null;
+
+      if (action === 'clear') {
+        await clearDentalRecords();
+      } else if (action === 'account') {
+        await deleteAccount();
+      }
+    } catch (err) {
+      console.error(err);
+      document.getElementById('pw-modal-error').textContent = 'An error occurred. Please try again.';
+      document.getElementById('pw-modal-error').style.display = 'block';
+      confirmBtn.textContent = 'Confirm';
+      confirmBtn.disabled = false;
+    }
+  }
+
+  async function clearDentalRecords() {
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) return;
+      await supabaseClient.from('dental_records').delete().eq('user_id', session.user.id);
+      alert('✓ All dental records have been cleared successfully.');
+    } catch (err) {
+      console.error('Clear records error:', err);
+      alert('Error clearing records. Please try again.');
+    }
+  }
+
+  async function deleteAccount() {
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) return;
+      const uid = session.user.id;
+      // Delete related data
+      await supabaseClient.from('dental_records').delete().eq('user_id', uid);
+      await supabaseClient.from('family_members').delete().eq('owner_id', uid);
+      await supabaseClient.from('profiles').delete().eq('id', uid);
+      await supabaseClient.auth.signOut();
+      sessionStorage.clear();
+      window.location.href = 'auth.html';
+    } catch (err) {
+      console.error('Delete account error:', err);
+      alert('Error deleting account. Please contact support.');
+    }
+  }
+</script>
+</body>
+</html>

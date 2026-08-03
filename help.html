@@ -1,0 +1,271 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UNTU - Help</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦷</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: var(--bg); height: 100vh; overflow: hidden; }
+
+    .app-layout {
+      display: grid;
+      grid-template-rows: 64px 1fr;
+      grid-template-columns: 200px 1fr;
+      height: 100vh;
+    }
+
+    /* ---- TOPBAR ---- */
+    .app-topbar {
+      grid-column: 1 / -1;
+      background: var(--white);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px;
+      box-shadow: 0 1px 0 var(--border); z-index: 10;
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 10px; }
+    .topbar-brand .untu-logo { font-size: 1.6rem; letter-spacing: 2px; text-decoration: none; color: var(--text-dark); }
+    .topbar-divider { width: 1px; height: 22px; background: var(--border); }
+    .topbar-subtitle { font-size: 0.9rem; font-weight: 500; color: var(--text-mid); }
+
+    /* ---- SIDEBAR ---- */
+    .app-sidebar {
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      padding: 32px 0;
+    }
+    .sidebar-nav { list-style: none; }
+    .sidebar-nav li a, .sidebar-nav li button {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 12px 28px;
+      font-size: 0.9rem; font-weight: 600;
+      color: var(--text-muted); background: none; border: none;
+      text-align: left; cursor: pointer;
+      transition: color 0.2s, background 0.2s; text-decoration: none;
+    }
+    .sidebar-nav li.active a { color: var(--text-dark); }
+    .sidebar-nav li a:hover, .sidebar-nav li button:hover {
+      color: var(--orange); background: rgba(232,121,58,0.05);
+    }
+
+    /* ---- MAIN ---- */
+    .app-main { overflow-y: auto; padding: 32px 48px 64px; }
+
+    .help-section-title {
+      font-size: 1.1rem; font-weight: 700; color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+    .help-section-subtitle {
+      font-size: 0.85rem; color: var(--text-muted); margin-bottom: 24px;
+    }
+
+    .help-card-group {
+      max-width: 720px; margin-bottom: 40px;
+    }
+
+    /* ---- DENTAL PHOTO GUIDE GRID ---- */
+    .guide-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    }
+    .guide-card {
+      background: var(--white); border-radius: var(--radius-lg);
+      overflow: hidden; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column;
+    }
+    .guide-img-wrap {
+      width: 100%; height: 140px; background: var(--bg-section);
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    .guide-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .guide-card-body { padding: 14px 16px; }
+    .guide-card-title {
+      font-size: 0.88rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px;
+    }
+    .guide-card-desc {
+      font-size: 0.78rem; color: var(--text-muted); line-height: 1.4;
+    }
+
+    /* ---- FAQ ACCORDION ---- */
+    .faq-list {
+      background: var(--white); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm); overflow: hidden;
+    }
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-question {
+      padding: 18px 24px; font-size: 0.9rem; font-weight: 600;
+      color: var(--text-dark); cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .faq-question::after { content: '+'; font-size: 1.2rem; color: var(--text-muted); }
+    .faq-item.open .faq-question::after { content: '\u2212'; color: var(--orange); }
+    .faq-answer {
+      padding: 0 24px 18px; font-size: 0.84rem; color: var(--text-mid);
+      line-height: 1.6; display: none;
+    }
+    .faq-item.open .faq-answer { display: block; }
+
+    /* ---- CONTACT SUPPORT ---- */
+    .support-card {
+      background: var(--white); border-radius: var(--radius-lg);
+      padding: 28px; box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .support-title { font-size: 0.95rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+    .support-desc { font-size: 0.82rem; color: var(--text-muted); }
+
+    /* Legal links */
+    .legal-links { display: flex; gap: 20px; margin-top: 16px; }
+    .legal-links a { font-size: 0.82rem; color: var(--text-muted); text-decoration: underline; }
+    .legal-links a:hover { color: var(--orange); }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- TOP BAR -->
+  <header class="app-topbar">
+    <div class="topbar-brand">
+      <a href="passport.html" class="untu-logo">UNTU</a>
+      <div class="topbar-divider"></div>
+      <span class="topbar-subtitle">Your Dental Passport</span>
+    </div>
+  </header>
+
+  <!-- SIDEBAR FIX 5: Dental Passport links to passport.html -->
+  <aside class="app-sidebar">
+    <ul class="sidebar-nav">
+      <li><a href="passport.html">Dental Passport</a></li>
+      <li id="ai-nav-item"><button onclick="goAI()">AI Detection &#x1F451;</button></li>
+      <li><a href="settings.html">Settings</a></li>
+      <li class="active"><a href="help.html">Help</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="app-main">
+
+    <!-- 1. Dental Photo Guide -->
+    <div class="help-card-group">
+      <p class="help-section-title">Dental Photo Guide</p>
+      <p class="help-section-subtitle">How to take standard dental photos for your passport</p>
+
+      <div class="guide-grid">
+        <!-- Front -->
+        <div class="guide-card">
+          <div class="guide-img-wrap">
+            <img src="dental-guide-front.png" alt="Front View Guide">
+          </div>
+          <div class="guide-card-body">
+            <p class="guide-card-title">1. Front View</p>
+            <p class="guide-card-desc">Bite naturally. Pull lips back gently to reveal all front teeth clearly.</p>
+          </div>
+        </div>
+
+        <!-- Left -->
+        <div class="guide-card">
+          <div class="guide-img-wrap">
+            <img src="dental-guide-left.png" alt="Left View Guide">
+          </div>
+          <div class="guide-card-body">
+            <p class="guide-card-title">2. Left Side View</p>
+            <p class="guide-card-desc">Turn camera to the left angle showing molars and side bite line.</p>
+          </div>
+        </div>
+
+        <!-- Right -->
+        <div class="guide-card">
+          <div class="guide-img-wrap">
+            <img src="dental-guide-right.png" alt="Right View Guide">
+          </div>
+          <div class="guide-card-body">
+            <p class="guide-card-title">3. Right Side View</p>
+            <p class="guide-card-desc">Turn camera to the right angle showing molars and side bite line.</p>
+          </div>
+        </div>
+
+        <!-- Upper -->
+        <div class="guide-card">
+          <div class="guide-img-wrap">
+            <img src="dental-guide-upper.png" alt="Upper Arch Guide">
+          </div>
+          <div class="guide-card-body">
+            <p class="guide-card-title">4. Upper Arch View</p>
+            <p class="guide-card-desc">Open wide. Tilt camera upward to capture the full upper chewing surface.</p>
+          </div>
+        </div>
+
+        <!-- Lower -->
+        <div class="guide-card">
+          <div class="guide-img-wrap">
+            <img src="dental-guide-lower.png" alt="Lower Arch Guide">
+          </div>
+          <div class="guide-card-body">
+            <p class="guide-card-title">5. Lower Arch View</p>
+            <p class="guide-card-desc">Open wide. Tilt camera downward to capture the full lower chewing surface.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. FAQ -->
+    <div class="help-card-group">
+      <p class="help-section-title">Frequently Asked Questions</p>
+      <p class="help-section-subtitle">Common questions about UNTU Dental Passport</p>
+
+      <div class="faq-list">
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">What is a Dental Passport?</div>
+          <div class="faq-answer">A Dental Passport is a standardized digital record of your dental photos and metadata. It acts as an ante-mortem biometric vault for emergency identification and oral health tracking.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">How is my data protected?</div>
+          <div class="faq-answer">Your photos and identity are encrypted using AES-256 standards. Only you and your authorized emergency contacts can access your vault.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleFaq(this)">How does Emergency SOS work?</div>
+          <div class="faq-answer">When triggered, UNTU generates an official PDF Dental Passport and dispatches it directly to your designated emergency contact via email.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Support & Legal -->
+    <div class="help-card-group">
+      <p class="help-section-title">Need Extra Support?</p>
+      <div class="support-card">
+        <div>
+          <p class="support-title">Contact Support Team</p>
+          <p class="support-desc">Have questions or feedback? Email us at support@untu.app</p>
+        </div>
+        <button class="btn btn-outline" onclick="window.location.href='mailto:support@untu.app'">Contact Us</button>
+      </div>
+
+      <div class="legal-links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="attribution.html">Attribution & Licenses</a>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  const plan = sessionStorage.getItem('plan') || 'free';
+  if (plan === 'premium') {
+    const aiItem = document.getElementById('ai-nav-item');
+    aiItem.innerHTML = '<a href="ai-detection.html">AI Detection 👑</a>';
+  }
+
+  function goAI() {
+    if (plan === 'premium') window.location.href = 'ai-detection.html';
+    else alert('AI Detection is a Premium feature. Upgrade in Settings → Plan & Subscription.');
+  }
+
+  function toggleFaq(el) {
+    el.parentElement.classList.toggle('open');
+  }
+</script>
+</body>
+</html>

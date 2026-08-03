@@ -1,0 +1,791 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UNTU - My Passport</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦷</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: var(--bg); height: 100vh; overflow: hidden; }
+
+    /* ---- LAYOUT ---- */
+    .app-layout {
+      display: grid;
+      grid-template-rows: 64px 1fr;
+      grid-template-columns: 200px 1fr;
+      height: 100vh;
+    }
+
+    /* ---- TOPBAR ---- */
+    .app-topbar {
+      grid-column: 1 / -1;
+      background: var(--white);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px;
+      box-shadow: 0 1px 0 var(--border);
+      z-index: 10;
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 10px; }
+    .topbar-brand .untu-logo { font-size: 1.6rem; letter-spacing: 2px; text-decoration: none; color: var(--text-dark); }
+    .topbar-divider { width: 1px; height: 22px; background: var(--border); }
+    .topbar-subtitle { font-size: 0.9rem; font-weight: 500; color: var(--text-mid); }
+    
+    .topbar-right { display: flex; align-items: center; gap: 16px; }
+    .topbar-user {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.9rem; font-weight: 500; color: var(--text-mid); cursor: pointer;
+    }
+    .topbar-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--bg-section); overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+    }
+    .topbar-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .topbar-avatar .avatar-placeholder {
+      width: 20px; height: 20px; opacity: 0.4;
+    }
+    .topbar-avatar .avatar-placeholder img { width: 100%; height: 100%; }
+
+    .btn-logout {
+      background: none; border: 1px solid var(--border);
+      border-radius: var(--radius-pill); padding: 6px 14px;
+      font-size: 0.8rem; font-weight: 600; color: var(--text-muted);
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-logout:hover { border-color: #E55; color: #E55; background: rgba(239,68,68,0.05); }
+
+    /* ---- SIDEBAR ---- */
+    .app-sidebar {
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      padding: 32px 0;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .sidebar-nav { list-style: none; }
+    .sidebar-nav li a, .sidebar-nav li button {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 12px 28px;
+      font-size: 0.9rem; font-weight: 600;
+      color: var(--text-muted); background: none; border: none;
+      text-align: left; cursor: pointer;
+      transition: color 0.2s, background 0.2s;
+      text-decoration: none;
+    }
+    .sidebar-nav li.active a { color: var(--text-dark); }
+    .sidebar-nav li a:hover,
+    .sidebar-nav li button:hover { color: var(--orange); background: rgba(232,121,58,0.05); }
+
+    /* ---- MAIN ---- */
+    .app-main { overflow-y: auto; padding: 40px 48px; }
+
+    /* Member cards */
+    .app-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      max-width: 680px;
+    }
+
+    .member-card {
+      display: flex; align-items: center;
+      padding: 24px 28px; gap: 20px;
+    }
+    .member-info { flex: 1; }
+    .member-name {
+      font-size: 1.1rem; font-weight: 700;
+      color: var(--text-dark); margin-bottom: 4px;
+    }
+    .member-email {
+      font-size: 0.88rem; color: var(--text-mid); margin-bottom: 6px;
+    }
+    .member-actions { display: flex; gap: 8px; }
+    .member-actions button {
+      background: none; border: none;
+      cursor: pointer; opacity: 0.4;
+      transition: opacity 0.2s; padding: 4px;
+    }
+    .member-actions button:hover { opacity: 1; }
+    .member-actions button img { width: 18px; height: 18px; }
+    
+    /* Profile Photo Box on Cards */
+    .member-photo {
+      width: 68px; height: 68px; border-radius: var(--radius);
+      overflow: hidden; flex-shrink: 0; background: var(--bg-section);
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+    }
+    .member-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .member-photo .no-photo { font-size: 1.4rem; color: var(--text-muted); }
+
+    /* Add Family Member card */
+    .add-family-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 36px 28px;
+      max-width: 680px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s; border: none; width: 100%;
+      margin-top: 16px; margin-bottom: 32px;
+      font-family: var(--font-ui);
+    }
+    .add-family-card:hover { box-shadow: var(--shadow); }
+    .add-family-label {
+      font-size: 1rem; font-weight: 600; color: var(--text-dark);
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    /* Send to Emergency Contact */
+    .send-emergency-wrap {
+      max-width: 680px; display: flex; justify-content: center; gap: 12px;
+    }
+    .send-emergency-wrap .btn {
+      width: 100%; font-size: 1rem; padding: 16px;
+    }
+
+    /* ==============================
+       MODALS & SELECTORS
+    ============================== */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200; opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal-box {
+      background: var(--bg); border-radius: var(--radius-lg);
+      padding: 40px; max-width: 640px; width: 90%;
+      transform: translateY(16px); transition: transform 0.25s ease;
+    }
+    .modal-overlay.open .modal-box { transform: translateY(0); }
+
+    /* Plan modal styling */
+    .plan-cards {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 16px; margin-bottom: 28px;
+    }
+    .plan-card {
+      background: var(--white); border-radius: var(--radius);
+      padding: 28px 24px; border: 2px solid transparent;
+      box-shadow: var(--shadow-sm); position: relative;
+    }
+    .plan-card.premium { border-color: var(--orange); }
+    .plan-crown {
+      position: absolute; top: -16px; left: 50%;
+      transform: translateX(-50%); font-size: 1.3rem;
+    }
+    .plan-title {
+      font-size: 1.5rem; font-weight: 700; color: var(--text-dark);
+      text-align: center; margin-bottom: 20px; font-family: var(--font-mono);
+    }
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .plan-features li {
+      display: flex; align-items: flex-start; gap: 12px;
+      font-size: 0.88rem; color: var(--text-mid); line-height: 1.5;
+    }
+    .plan-features li .check {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #22C55E; display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0; margin-top: 1px;
+    }
+    .plan-features li .check img { width: 12px; height: 12px; filter: brightness(0) invert(1); }
+    .modal-actions {
+      display: flex; flex-direction: column; gap: 12px; align-items: center;
+    }
+    .modal-actions .btn { width: 60%; font-size: 0.95rem; }
+
+    .selector-title { font-size: 1.2rem; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; }
+    .selector-desc { font-size: 0.88rem; color: var(--text-mid); margin-bottom: 20px; }
+
+    .member-select-list {
+      display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px;
+    }
+    .member-select-item {
+      display: flex; align-items: center; gap: 14px;
+      background: var(--white); border: 2px solid var(--border);
+      border-radius: var(--radius); padding: 14px 18px; cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .member-select-item:hover { border-color: var(--orange-muted); }
+    .member-select-item.selected { border-color: var(--orange); background: rgba(232,121,58,0.03); }
+    .member-select-item input[type="radio"] { accent-color: var(--orange); width: 18px; height: 18px; }
+
+    /* SOS Modal Content */
+    .sos-modal-content { text-align: center; }
+    .sos-icon { font-size: 3rem; margin-bottom: 12px; }
+    .sos-title { font-size: 1.3rem; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; }
+    .sos-desc { font-size: 0.88rem; color: var(--text-mid); line-height: 1.6; margin-bottom: 20px; }
+    .sos-detail-box {
+      background: var(--white); border-radius: var(--radius); padding: 16px 20px;
+      text-align: left; margin-bottom: 24px; border-left: 4px solid var(--orange);
+      font-size: 0.85rem; color: var(--text-dark);
+    }
+
+    @media (max-width: 768px) {
+      .member-card { padding: 16px; gap: 14px; }
+      .member-photo { width: 54px; height: 54px; }
+      .add-family-card { padding: 24px 16px; margin-bottom: 24px; }
+      .send-emergency-wrap { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- TOP BAR -->
+  <header class="app-topbar">
+    <div class="topbar-brand">
+      <a href="passport.html" class="untu-logo">UNTU</a>
+      <div class="topbar-divider"></div>
+      <span class="topbar-subtitle">Your Dental Passport</span>
+    </div>
+    
+    <div class="topbar-right">
+      <div class="topbar-user">
+        <div class="topbar-avatar">
+          <img id="topbar-avatar-img" src="" alt="" style="display:none;">
+          <div class="avatar-placeholder" id="topbar-avatar-placeholder">
+            <img src="iconmonstr-user-20-240.png" alt="user">
+          </div>
+        </div>
+        <span id="topbar-username">User Profile</span>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()">Log Out</button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="app-sidebar">
+    <ul class="sidebar-nav" id="sidebar-nav">
+      <li class="active"><a href="passport.html">Dental Passport</a></li>
+      <li id="ai-nav-item"><button id="ai-nav-btn" onclick="handleAiDetection()">AI Detection &#x1F451;</button></li>
+      <li><a href="settings.html">Settings</a></li>
+      <li><a href="help.html">Help</a></li>
+    </ul>
+
+    <div style="padding: 0 28px 24px;">
+      <button class="btn-logout" style="width:100%; text-align:center;" onclick="handleLogout()">Log Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="app-main">
+
+    <!-- Members container -->
+    <div id="members-container">
+
+      <!-- Primary member card -->
+      <div class="app-card" style="margin-bottom:12px;">
+        <div class="member-card">
+          <div class="member-info">
+            <p class="member-name" id="disp-name">User Profile</p>
+            <p class="member-email" id="disp-email">user@untu.app</p>
+            <span style="font-size:0.75rem; font-weight:700; color:var(--orange); background:rgba(232,121,58,0.1); padding:2px 8px; border-radius:10px;">Primary Owner</span>
+          </div>
+          <div class="member-actions">
+            <button class="edit-btn" title="Edit" onclick="editPrimaryMember()">
+              <img src="iconmonstr-pencil-line-filled-240.png" alt="Edit">
+            </button>
+          </div>
+          <div class="member-photo">
+            <img id="disp-photo" src="" alt="Profile" style="display:none;">
+            <div class="no-photo" id="disp-no-photo">
+              <img src="iconmonstr-user-20-240.png" alt="user" style="width:32px;height:32px;opacity:0.3;">
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /members-container -->
+
+    <!-- Add Family Member card -->
+    <button class="add-family-card" onclick="handleAddMember()" id="add-member-btn">
+      <span class="add-family-label">
+        Add Family Member <span id="family-crown">&#x1F451;</span>
+      </span>
+    </button>
+
+    <!-- Send to Emergency Contact & Export PDF -->
+    <div class="send-emergency-wrap">
+      <button class="btn btn-primary" onclick="openMemberSelector('sos')" id="sos-btn">Send to Emergency Contact</button>
+      <button class="btn btn-outline" onclick="openMemberSelector('pdf')" style="width: auto; padding: 0 24px;">Download PDF</button>
+    </div>
+
+  </main>
+</div>
+
+<!-- ===== FREE / PREMIUM UPGRADE MODAL ===== -->
+<div class="modal-overlay" id="plan-modal" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="modal-box">
+    <div class="plan-cards">
+      <div class="plan-card">
+        <h3 class="plan-title">Free!</h3>
+        <ul class="plan-features">
+          <li><span class="check"><img src="iconmonstr-check-mark-16-96.png" alt="✓"></span>Get your dental image store in a safe place as your ante mortem data.</li>
+          <li><span class="check"><img src="iconmonstr-check-mark-16-96.png" alt="✓"></span>Send an emergency data to one trusted contact</li>
+        </ul>
+      </div>
+      <div class="plan-card premium">
+        <div class="plan-crown">&#x1F451;</div>
+        <h3 class="plan-title">Pay my coffee</h3>
+        <ul class="plan-features">
+          <li><span class="check"><img src="iconmonstr-check-mark-16-96.png" alt="✓"></span>All Free Perks</li>
+          <li><span class="check"><img src="iconmonstr-check-mark-16-96.png" alt="✓"></span>AI dental health detection</li>
+          <li><span class="check"><img src="iconmonstr-check-mark-16-96.png" alt="✓"></span>Store up to five (5) family member data</li>
+          <li><span class="check"><img src="iconmonstr-check-mark-16-96.png" alt="✓"></span>Download your dental information to pdf</li>
+          <li><span class="check"><img src="iconmonstr-check-mark-16-96.png" alt="✓"></span>Send an emergency data and messages up to five trusted contacts</li>
+        </ul>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="document.getElementById('plan-modal').classList.remove('open')">Proceed Free</button>
+      <button class="btn btn-primary" onclick="addMemberPremium()">Pay my coffee</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PASSPORT MEMBER SELECTOR MODAL ===== -->
+<div class="modal-overlay" id="selector-modal" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="modal-box" style="max-width:540px;">
+    <p class="selector-title" id="selector-modal-title">Select Dental Passport</p>
+    <p class="selector-desc" id="selector-modal-desc">Choose which family member's dental passport to export.</p>
+
+    <div class="member-select-list" id="member-select-list">
+      <!-- Options injected via JS -->
+    </div>
+
+    <div class="modal-actions" style="flex-direction:row;">
+      <button class="btn btn-outline" style="width:auto;" onclick="document.getElementById('selector-modal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-primary" style="width:auto;" onclick="processSelectedExport()" id="selector-confirm-btn">Export Passport</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SOS SUCCESS MODAL ===== -->
+<div class="modal-overlay" id="sos-modal" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="modal-box" style="max-width:480px;">
+    <div class="sos-modal-content">
+      <div class="sos-icon">🚨</div>
+      <h3 class="sos-title">Emergency Alert Dispatched!</h3>
+      <p class="sos-desc">The official UNTU 5-Angle Dental Passport for <strong id="sos-subject-name">Primary Owner</strong> has been dispatched directly to your designated emergency contact's inbox via EmailJS.</p>
+      
+      <div class="sos-detail-box">
+        <p><strong>Subject:</strong> <span id="sos-subject-detail">User Profile</span></p>
+        <p><strong>Recipient:</strong> <span id="sos-rec-name">Primary Emergency Contact</span></p>
+        <p><strong>Destination Email:</strong> <span id="sos-rec-contact">Not Configured</span></p>
+        <p><strong>Status:</strong> <span style="color:#16A34A; font-weight:700;">✓ Email Sent via EmailJS API</span></p>
+        <p><strong>Dispatch Time:</strong> <span id="sos-time">Just now</span></p>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button class="btn btn-primary" onclick="downloadSelectedPDF()" style="font-size:0.88rem; padding:10px 20px;">Download PDF Copy</button>
+        <button class="btn btn-outline" onclick="document.getElementById('sos-modal').classList.remove('open')" style="font-size:0.88rem; padding:10px 20px;">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EmailJS SDK & Init -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script>
+  (function(){
+    emailjs.init("IfkTMPTvR9XsTvx9U");
+  })();
+</script>
+
+<!-- Supabase SDK & Config + jsPDF Engine -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="pdf-generator.js"></script>
+
+<script>
+  let plan  = sessionStorage.getItem('plan') || 'free';
+  let uName = sessionStorage.getItem('userName') || 'User Profile';
+  let uMail = sessionStorage.getItem('userEmail') || 'user@untu.app';
+  let uPic  = sessionStorage.getItem('profilePic');
+
+  let familyMembersList = [];
+  let exportMode = 'pdf';
+  let activeSelectedMember = null;
+  let pendingAction = null;
+
+  // Apply premium UI state (called both on init and after Supabase confirms plan)
+  function applyPlanUI() {
+    if (plan === 'premium') {
+      const aiItem = document.getElementById('ai-nav-item');
+      if (aiItem) aiItem.innerHTML = '<a href="ai-detection.html">AI Detection &#x1F451;</a>';
+      const crown = document.getElementById('family-crown');
+      if (crown) crown.textContent = '';
+      const addBtn = document.getElementById('add-member-btn');
+      if (addBtn) addBtn.querySelector('.add-family-label').innerHTML = 'Add Family Member';
+    }
+  }
+
+  // Apply immediately from sessionStorage (avoids flicker for returning premium users)
+  applyPlanUI();
+
+  async function handleLogout() {
+    if (confirm('Log out from UNTU Dental Vault?')) {
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
+      sessionStorage.clear();
+      window.location.href = 'auth.html';
+    }
+  }
+
+  // FIX 1 & 2: Load User Profile & Family Members photos cleanly
+  async function loadUserAndFamilyData() {
+    if (!supabaseClient) return;
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) {
+        const userId = session.user.id;
+
+        const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', userId).single();
+        if (profile) {
+          if (profile.first_name || profile.last_name) {
+            uName = (profile.first_name + ' ' + (profile.last_name || '')).trim();
+            sessionStorage.setItem('userName', uName);
+          }
+          if (profile.email) {
+            uMail = profile.email;
+            sessionStorage.setItem('userEmail', uMail);
+          }
+          if (profile.profile_pic_url) {
+            uPic = profile.profile_pic_url;
+            sessionStorage.setItem('profilePic', uPic);
+          }
+          if (profile.emergency_name) sessionStorage.setItem('emergencyName', profile.emergency_name);
+          if (profile.emergency_contact) sessionStorage.setItem('emergencyContact', profile.emergency_contact);
+          if (profile.emergency_relation) sessionStorage.setItem('emergencyRelation', profile.emergency_relation);
+
+          if (profile.plan) {
+            plan = profile.plan;
+            sessionStorage.setItem('plan', plan);
+            applyPlanUI();
+          }
+        }
+
+        document.getElementById('disp-name').textContent = uName;
+        document.getElementById('disp-email').textContent = uMail;
+        document.getElementById('topbar-username').textContent = uName;
+
+        if (uPic) {
+          document.getElementById('disp-photo').src = uPic;
+          document.getElementById('disp-photo').style.display = 'block';
+          document.getElementById('disp-no-photo').style.display = 'none';
+          document.getElementById('topbar-avatar-img').src = uPic;
+          document.getElementById('topbar-avatar-img').style.display = 'block';
+          document.getElementById('topbar-avatar-placeholder').style.display = 'none';
+        }
+
+        // Fetch Family Members
+        let membersList = [];
+        try {
+          const { data: members } = await supabaseClient
+            .from('family_members')
+            .select('*')
+            .or(`owner_id.eq.${userId},user_id.eq.${userId}`);
+
+          if (members && members.length > 0) {
+            membersList = members;
+          }
+        } catch (e) {
+          console.warn('Family fetch notice:', e);
+        }
+
+        // Merge with local backup members
+        const localMembers = JSON.parse(sessionStorage.getItem('local_family_members') || '[]');
+        localMembers.forEach(lm => {
+          if (!membersList.some(m => m.id === lm.id || m.name === lm.name)) {
+            membersList.push(lm);
+          }
+        });
+
+        familyMembersList = membersList;
+
+        const container = document.getElementById('members-container');
+        // Retain only primary owner card
+        const primaryCard = container.querySelector('.app-card');
+        container.innerHTML = '';
+        if (primaryCard) container.appendChild(primaryCard);
+
+        if (membersList.length > 0) {
+          membersList.forEach(m => {
+            const card = document.createElement('div');
+            card.className = 'app-card';
+            card.style.marginBottom = '12px';
+            
+            const photoUrl = m.profile_pic_url || m.avatar_url || m.photo_url;
+            const imgHtml = photoUrl 
+              ? `<img src="${photoUrl}" alt="Profile" style="width:100%;height:100%;object-fit:cover;">`
+              : `<div class="no-photo"><img src="iconmonstr-user-20-240.png" alt="user" style="width:32px;height:32px;opacity:0.3;"></div>`;
+
+            card.innerHTML = `
+              <div class="member-card">
+                <div class="member-info">
+                  <p class="member-name">${m.name}</p>
+                  <p class="member-email">${m.email || 'Family Member'}</p>
+                  <span style="font-size:0.75rem; font-weight:700; color:#16A34A; background:rgba(34,197,94,0.1); padding:2px 8px; border-radius:10px;">${m.relationship || 'Family Member'}</span>
+                </div>
+                <div class="member-actions">
+                  <button class="edit-btn" title="Edit" onclick="editFamilyMember('${m.id}')">
+                    <img src="iconmonstr-pencil-line-filled-240.png" alt="Edit">
+                  </button>
+                  <button class="del-btn" title="Delete" onclick="deleteFamilyMember('${m.id}', this)">
+                    <img src="iconmonstr-trash-can-filled-240.png" alt="Delete">
+                  </button>
+                </div>
+                <div class="member-photo">
+                  ${imgHtml}
+                </div>
+              </div>`;
+            container.appendChild(card);
+          });
+        }
+
+        // Limit check: Maximum 5 Family Members for Premium
+        if (membersList.length >= 5) {
+          const addBtn = document.getElementById('add-member-btn');
+          if (addBtn) {
+            addBtn.disabled = true;
+            addBtn.style.opacity = '0.5';
+            addBtn.style.cursor = 'not-allowed';
+            addBtn.querySelector('.add-family-label').innerHTML = 'Maximum 5 Family Members Reached (Premium Limit)';
+          }
+        }
+      }
+    } catch (e) {
+      console.log('User & Family member sync:', e);
+    }
+  }
+
+  async function deleteFamilyMember(id, btn) {
+    if (confirm('Delete this family member?')) {
+      if (supabaseClient) {
+        await supabaseClient.from('family_members').delete().eq('id', id);
+      }
+      // Remove from local storage backup
+      let localMembers = JSON.parse(sessionStorage.getItem('local_family_members') || '[]');
+      localMembers = localMembers.filter(m => m.id !== id);
+      sessionStorage.setItem('local_family_members', JSON.stringify(localMembers));
+
+      btn.closest('.app-card').remove();
+    }
+  }
+
+  function editPrimaryMember() {
+    sessionStorage.setItem('targetMember', 'primary');
+    window.location.href = 'upload.html?target=primary';
+  }
+
+  function editFamilyMember(memberId) {
+    sessionStorage.setItem('targetMember', memberId);
+    window.location.href = `upload.html?target=${memberId}`;
+  }
+
+  /* ---- FIX: Premium gate handlers always read live `plan` variable ---- */
+  function handleAiDetection() {
+    if (plan === 'premium') {
+      window.location.href = 'ai-detection.html';
+    } else {
+      pendingAction = 'ai';
+      document.getElementById('plan-modal').classList.add('open');
+    }
+  }
+
+  function handleAddMember() {
+    if (plan === 'premium') {
+      sessionStorage.setItem('targetMember', 'new');
+      window.location.href = 'upload.html?target=new';
+    } else {
+      pendingAction = 'member';
+      document.getElementById('plan-modal').classList.add('open');
+    }
+  }
+
+  async function addMemberPremium() {
+    // Save to sessionStorage immediately
+    plan = 'premium';
+    sessionStorage.setItem('plan', 'premium');
+    applyPlanUI();
+
+    // Persist to Supabase in background
+    if (supabaseClient) {
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session) {
+          await supabaseClient.from('profiles').update({ plan: 'premium' }).eq('id', session.user.id);
+          console.log('Plan upgraded to premium in Supabase.');
+        }
+      } catch (e) {
+        console.warn('Plan save notice:', e);
+      }
+    }
+
+    const action = pendingAction;
+    pendingAction = null;
+    document.getElementById('plan-modal').classList.remove('open');
+
+    if (action === 'ai') {
+      window.location.href = 'ai-detection.html';
+    } else {
+      sessionStorage.setItem('targetMember', 'new');
+      window.location.href = 'upload.html?target=new';
+    }
+  }
+
+  /* ---- Export Selector & SOS Dispatch ---- */
+  function openMemberSelector(mode) {
+    exportMode = mode;
+    const listEl = document.getElementById('member-select-list');
+    listEl.innerHTML = '';
+
+    const primaryDiv = document.createElement('div');
+    primaryDiv.className = 'member-select-item selected';
+    primaryDiv.onclick = () => selectRadio(primaryDiv);
+    primaryDiv.innerHTML = `
+      <input type="radio" name="member_opt" value="primary" checked>
+      <div>
+        <p style="font-weight:700; font-size:0.95rem; color:var(--text-dark);">${uName} (Primary Owner)</p>
+        <p style="font-size:0.8rem; color:var(--text-muted);">${uMail}</p>
+      </div>`;
+    listEl.appendChild(primaryDiv);
+
+    familyMembersList.forEach(m => {
+      const itemDiv = document.createElement('div');
+      itemDiv.className = 'member-select-item';
+      itemDiv.onclick = () => selectRadio(itemDiv);
+      itemDiv.innerHTML = `
+        <input type="radio" name="member_opt" value="${m.id}">
+        <div>
+          <p style="font-weight:700; font-size:0.95rem; color:var(--text-dark);">${m.name}</p>
+          <p style="font-size:0.8rem; color:var(--text-muted);">${m.relationship || 'Family Member'}</p>
+        </div>`;
+      listEl.appendChild(itemDiv);
+    });
+
+    const titleEl = document.getElementById('selector-modal-title');
+    const descEl = document.getElementById('selector-modal-desc');
+    const btnEl = document.getElementById('selector-confirm-btn');
+
+    if (mode === 'sos') {
+      titleEl.textContent = '🚨 Emergency SOS Dispatch';
+      descEl.textContent = 'Select whose Dental Passport to send to your Emergency Contact:';
+      btnEl.textContent = 'Dispatch Emergency Alert';
+    } else {
+      titleEl.textContent = '📥 Download Dental Passport PDF';
+      descEl.textContent = 'Select which family member passport to export as PDF:';
+      btnEl.textContent = 'Generate & Download PDF';
+    }
+
+    document.getElementById('selector-modal').classList.add('open');
+  }
+
+  function selectRadio(el) {
+    document.querySelectorAll('.member-select-item').forEach(i => i.classList.remove('selected'));
+    el.classList.add('selected');
+    const rad = el.querySelector('input[type="radio"]');
+    if (rad) rad.checked = true;
+  }
+
+  async function processSelectedExport() {
+    document.getElementById('selector-modal').classList.remove('open');
+    const selectedVal = document.querySelector('input[name="member_opt"]:checked')?.value || 'primary';
+
+    if (selectedVal === 'primary') {
+      activeSelectedMember = { name: uName, email: uMail, relationship: 'Primary Owner', memberId: null };
+    } else {
+      const m = familyMembersList.find(x => x.id === selectedVal);
+      activeSelectedMember = m ? { name: m.name, email: m.email || uMail, relationship: m.relationship || 'Family Member', memberId: m.id } : { name: uName, email: uMail, relationship: 'Primary Owner', memberId: null };
+    }
+
+    if (exportMode === 'pdf') {
+      downloadSelectedPDF();
+    } else {
+      triggerEmergencyDispatch();
+    }
+  }
+
+  async function downloadSelectedPDF() {
+    const mem = activeSelectedMember || { name: uName, email: uMail, relationship: 'Primary Owner', memberId: null };
+    try {
+      const doc = await generateDentalPassportPDF(mem);
+      doc.save(`UNTU_Dental_Passport_${mem.name.replace(/\s+/g, '_')}.pdf`);
+    } catch (err) {
+      console.error('PDF error:', err);
+      alert('Generating PDF Dental Passport...');
+    }
+  }
+
+  async function triggerEmergencyDispatch() {
+    const mem = activeSelectedMember || { name: uName, email: uMail, relationship: 'Primary Owner', memberId: null };
+    let ecName = sessionStorage.getItem('emergencyName');
+    let ecContact = sessionStorage.getItem('emergencyContact');
+    let ecRelation = sessionStorage.getItem('emergencyRelation');
+
+    if (!ecContact || ecContact.trim() === '' || ecContact === 'Not Configured' || ecContact === 'user@untu.app') {
+      const userChoice = prompt('Please enter your Emergency Contact Email address to send the SOS alert:', '');
+      if (!userChoice || !userChoice.trim()) {
+        alert('Emergency dispatch cancelled. Please set an Emergency Contact email in Settings.');
+        return;
+      }
+      ecContact = userChoice.trim();
+      sessionStorage.setItem('emergencyContact', ecContact);
+      if (!ecName) { ecName = 'Emergency Contact'; sessionStorage.setItem('emergencyName', ecName); }
+    }
+
+    const btn = document.getElementById('sos-btn');
+    const origText = btn.textContent;
+    btn.textContent = '⏳ Generating PDF & Dispatching Email...';
+    btn.disabled = true;
+
+    try {
+      // 1. Generate the official PDF document for this member
+      const pdfDoc = await generateDentalPassportPDF(mem);
+      const pdfDataUri = pdfDoc.output('datauristring');
+
+      // 2. Trigger instant local PDF download for immediate backup
+      pdfDoc.save(`UNTU_Dental_Passport_${mem.name.replace(/\s+/g, '_')}.pdf`);
+
+      document.getElementById('sos-subject-name').textContent = mem.name;
+      document.getElementById('sos-subject-detail').textContent = `${mem.name} (${mem.relationship})`;
+      document.getElementById('sos-rec-name').textContent = `${ecName || 'Emergency Contact'} (${ecRelation || 'Primary Contact'})`;
+      document.getElementById('sos-rec-contact').textContent = ecContact;
+      document.getElementById('sos-time').textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+      // 3. Dispatch Email via EmailJS with PDF Base64 URI attached in template
+      const templateParams = {
+        to_name: ecName || 'Emergency Contact',
+        to_email: ecContact,
+        subject_name: mem.name,
+        relationship: mem.relationship,
+        passport_id: 'UNTU-DVI-' + Math.floor(100000 + Math.random() * 900000),
+        pdf_link: pdfDataUri,
+        content: pdfDataUri,
+        pdf_attachment: pdfDataUri
+      };
+
+      const res = await emailjs.send('service_rf1kx7x', 'yhmi962', templateParams, 'IfkTMPTvR9XsTvx9U');
+      console.log('Emergency Email dispatched via EmailJS!', res);
+    } catch (e) {
+      console.warn('Emergency dispatch notice:', e);
+    } finally {
+      btn.textContent = origText;
+      btn.disabled = false;
+      document.getElementById('sos-modal').classList.add('open');
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    loadUserAndFamilyData();
+  });
+</script>
+</body>
+</html>

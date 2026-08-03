@@ -1,0 +1,838 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UNTU - Dental Passport</title>
+  <meta name="description" content="Upload and manage your dental passport records securely within UNTU.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦷</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: var(--bg); overflow: hidden; height: 100vh; }
+
+    /* ---- LAYOUT ---- */
+    .app-layout {
+      display: grid;
+      grid-template-rows: 64px 1fr;
+      grid-template-columns: 200px 1fr;
+      height: 100vh;
+    }
+
+    /* ---- TOPBAR ---- */
+    .app-topbar {
+      grid-column: 1 / -1;
+      background: var(--white);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px;
+      box-shadow: 0 1px 0 var(--border);
+      z-index: 10;
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 10px; }
+    .topbar-brand .untu-logo { font-size: 1.6rem; letter-spacing: 2px; text-decoration: none; color: var(--text-dark); }
+    .topbar-divider { width: 1px; height: 22px; background: var(--border); }
+    .topbar-subtitle { font-size: 0.9rem; font-weight: 500; color: var(--text-mid); }
+    
+    .topbar-right { display: flex; align-items: center; gap: 16px; }
+    .topbar-user {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.9rem; font-weight: 500; color: var(--text-mid); cursor: pointer;
+    }
+    .topbar-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--bg-section); overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .topbar-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .topbar-avatar .avatar-placeholder {
+      width: 20px; height: 20px; opacity: 0.4;
+    }
+    .topbar-avatar .avatar-placeholder img { width: 100%; height: 100%; }
+
+    .btn-logout {
+      background: none; border: 1px solid var(--border);
+      border-radius: var(--radius-pill); padding: 6px 14px;
+      font-size: 0.8rem; font-weight: 600; color: var(--text-muted);
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-logout:hover { border-color: #E55; color: #E55; background: rgba(239,68,68,0.05); }
+
+    /* ---- SIDEBAR ---- */
+    .app-sidebar {
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      padding: 32px 0;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .sidebar-nav { list-style: none; }
+    .sidebar-nav li a, .sidebar-nav li button {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 12px 28px;
+      font-size: 0.9rem; font-weight: 600;
+      color: var(--text-muted); background: none; border: none;
+      text-align: left; cursor: pointer;
+      transition: color 0.2s, background 0.2s;
+      text-decoration: none;
+    }
+    .sidebar-nav li.active a { color: var(--text-dark); }
+    .sidebar-nav li a:hover,
+    .sidebar-nav li button:hover { color: var(--orange); background: rgba(232,121,58,0.05); }
+
+    /* ---- MAIN ---- */
+    .app-main { overflow-y: auto; padding: 40px 48px; }
+    .app-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      box-shadow: var(--shadow-sm);
+      max-width: 740px;
+    }
+
+    .form-header-title {
+      font-size: 1.2rem; font-weight: 700; color: var(--text-dark); margin-bottom: 20px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .form-header-badge {
+      font-size: 0.75rem; font-weight: 700; padding: 4px 12px; border-radius: 12px;
+      background: rgba(232,121,58,0.1); color: var(--orange);
+    }
+
+    /* ---- PROFILE SECTION ---- */
+    .profile-section {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      margin-bottom: 36px;
+    }
+    .profile-fields { display: flex; flex-direction: column; gap: 14px; }
+    .profile-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .profile-row-3 {
+      display: grid;
+      grid-template-columns: 84px 1fr 1fr;
+      gap: 12px;
+    }
+
+    .profile-picture-box {
+      width: 130px; height: 130px;
+      border-radius: var(--radius); background: var(--bg-section);
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 8px; cursor: pointer;
+      border: 2px dashed var(--border); overflow: hidden;
+      transition: border-color 0.2s; flex-shrink: 0;
+    }
+    .profile-picture-box:hover { border-color: var(--orange); }
+    .profile-picture-box img#pp-preview { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .profile-picture-box img#pp-preview.visible { display: block; }
+    .pp-placeholder { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .pp-icon { width: 36px; height: 36px; opacity: 0.3; }
+    .pp-icon img { width: 100%; height: 100%; }
+    .pp-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
+
+    /* ---- UPLOAD SECTION ---- */
+    .upload-section-heading {
+      font-size: 1rem; font-weight: 700; color: var(--text-dark); margin-bottom: 16px;
+    }
+    .upload-rows { display: flex; flex-direction: column; gap: 10px; }
+    .upload-row {
+      display: flex; align-items: center; gap: 12px;
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: var(--radius-pill); padding: 14px 20px;
+      cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s;
+      position: relative;
+    }
+    .upload-row:hover { border-color: var(--orange-muted); box-shadow: 0 0 0 3px rgba(232,121,58,0.08); }
+    .upload-row.has-file { border-color: var(--orange); }
+    .upload-row input[type="file"] {
+      position: absolute; inset: 0; opacity: 0;
+      cursor: pointer; width: 100%; height: 100%;
+    }
+    .upload-icon { flex-shrink: 0; width: 26px; height: 26px; opacity: 0.3; }
+    .upload-icon img { width: 100%; height: 100%; object-fit: contain; }
+    .upload-label {
+      flex: 1; font-size: 0.92rem; font-weight: 600; color: var(--text-mid);
+      display: flex; align-items: center; gap: 4px;
+    }
+    .upload-label .required { color: #E55; font-size: 0.85rem; }
+    .upload-filename {
+      font-size: 0.85rem; color: var(--text-muted);
+      max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .upload-filename.filled { color: var(--orange); font-weight: 600; }
+
+    /* FIX 4: Eye Button for Photo Preview */
+    .row-action-btns {
+      display: flex; align-items: center; gap: 6px; z-index: 5; position: relative;
+    }
+    .eye-btn, .trash-btn {
+      background: none; border: none; padding: 4px; cursor: pointer;
+      opacity: 0.35; transition: opacity 0.2s; font-size: 1.1rem;
+    }
+    .eye-btn:hover, .trash-btn:hover { opacity: 1; }
+    .trash-btn img { width: 18px; height: 18px; display: block; }
+
+    /* ---- SUBMIT ---- */
+    .submit-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 36px; }
+    .submit-wrap .btn {
+      min-width: 280px; font-size: 1rem;
+      background: var(--bg-section); color: var(--text-muted);
+      cursor: not-allowed; transition: background 0.3s, color 0.3s, box-shadow 0.3s;
+    }
+    .submit-wrap .btn.ready {
+      background: var(--orange); color: var(--white); cursor: pointer;
+      box-shadow: 0 4px 16px rgba(232,121,58,0.30);
+    }
+    .submit-wrap .btn.ready:hover { background: var(--orange-light); }
+
+    .inline-saving-status {
+      font-size: 0.88rem; color: var(--orange); font-weight: 600; display: none;
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200; opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal-box {
+      background: var(--white); border-radius: var(--radius-lg);
+      padding: 32px; max-width: 540px; width: 90%;
+      transform: translateY(16px); transition: transform 0.25s ease;
+      text-align: center;
+    }
+    .modal-overlay.open .modal-box { transform: translateY(0); }
+    .preview-modal-img {
+      width: 100%; max-height: 380px; object-fit: contain;
+      border-radius: var(--radius); border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .app-card { padding: 20px 16px !important; }
+      .profile-section { grid-template-columns: 1fr !important; }
+      .profile-picture-box { width: 100% !important; height: 120px !important; }
+      .profile-row, .profile-row-3 { grid-template-columns: 1fr !important; }
+      .upload-row { padding: 12px 14px !important; }
+      .upload-filename { max-width: 110px !important; }
+      .submit-wrap .btn { min-width: 100% !important; width: 100% !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- TOP BAR -->
+  <header class="app-topbar">
+    <div class="topbar-brand">
+      <a href="passport.html" class="untu-logo">UNTU</a>
+      <div class="topbar-divider"></div>
+      <span class="topbar-subtitle">Your Dental Passport</span>
+    </div>
+    
+    <div class="topbar-right">
+      <div class="topbar-user">
+        <div class="topbar-avatar">
+          <img id="topbar-avatar-img" src="" alt="" style="display:none;">
+          <div class="avatar-placeholder" id="topbar-avatar-placeholder">
+            <img src="iconmonstr-user-20-240.png" alt="user">
+          </div>
+        </div>
+        <span id="topbar-username">User Profile</span>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()">Log Out</button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="app-sidebar">
+    <ul class="sidebar-nav">
+      <li class="active"><a href="passport.html">Dental Passport</a></li>
+      <li class="disabled"><button disabled>AI Detection &#x1F451;</button></li>
+      <li><a href="settings.html">Settings</a></li>
+      <li><a href="help.html">Help</a></li>
+    </ul>
+
+    <div style="padding: 0 28px 24px;">
+      <button class="btn-logout" style="width:100%; text-align:center;" onclick="handleLogout()">Log Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="app-main">
+    <div class="app-card">
+
+      <div class="form-header-title">
+        <span id="form-heading-text">Dental Passport Details</span>
+        <span class="form-header-badge" id="form-heading-badge">Primary Owner</span>
+      </div>
+
+      <!-- Profile -->
+      <div class="profile-section">
+        <div class="profile-fields">
+          <div class="profile-row">
+            <input type="text" class="form-input" placeholder="First Name*" id="p-fname">
+            <input type="text" class="form-input" placeholder="Last Name*" id="p-lname">
+          </div>
+          <input type="email" class="form-input" placeholder="Email Address*" id="p-email">
+          <input type="text"  class="form-input" placeholder="Home Address*" id="p-address">
+          
+          <div class="profile-row-3">
+            <input type="number" class="form-input" placeholder="Age*" id="p-age" min="1" max="120">
+            <select class="form-input" id="p-gender">
+              <option value="" disabled selected>Gender*</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Prefer not to say</option>
+            </select>
+            <select class="form-input" id="p-relation">
+              <option value="" disabled selected>Relationship*</option>
+              <option value="self">Primary Owner</option>
+              <option value="spouse">Spouse / Partner</option>
+              <option value="child">Child</option>
+              <option value="parent">Parent</option>
+              <option value="sibling">Sibling</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+        </div>
+        <div class="profile-picture-box" id="pp-box" onclick="document.getElementById('pp-input').click()">
+          <input type="file" id="pp-input" accept="image/*" style="display:none;" onchange="handleProfilePic(this)">
+          <img id="pp-preview" src="" alt="Profile Picture">
+          <div class="pp-placeholder" id="pp-placeholder">
+            <div class="pp-icon"><img src="iconmonstr-user-20-240.png" alt="user"></div>
+            <span class="pp-label">Profile Picture</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upload Dental -->
+      <p class="upload-section-heading">Upload Dental Photos (5 Angles)</p>
+      <div class="upload-rows">
+
+        <!-- Front -->
+        <div class="upload-row" id="row-front">
+          <input type="file" accept="image/*" onchange="handleUpload(this,'row-front','file-front')">
+          <div class="upload-icon"><img src="iconmonstr-upload-17-240.png" alt="upload"></div>
+          <span class="upload-label">Front View<span class="required">*</span></span>
+          <span class="upload-filename" id="file-front">&#8212;</span>
+          <div class="row-action-btns">
+            <button class="eye-btn" type="button" title="Preview Photo" onclick="previewDentalPhoto(event, 'front')">👁</button>
+            <button class="trash-btn" type="button" id="trash-front" onclick="clearUpload(event,'row-front','file-front','trash-front')">
+              <img src="iconmonstr-trash-can-filled-240.png" alt="clear">
+            </button>
+          </div>
+        </div>
+
+        <!-- Left -->
+        <div class="upload-row" id="row-left">
+          <input type="file" accept="image/*" onchange="handleUpload(this,'row-left','file-left')">
+          <div class="upload-icon"><img src="iconmonstr-upload-17-240.png" alt="upload"></div>
+          <span class="upload-label">Left View<span class="required">*</span></span>
+          <span class="upload-filename" id="file-left">&#8212;</span>
+          <div class="row-action-btns">
+            <button class="eye-btn" type="button" title="Preview Photo" onclick="previewDentalPhoto(event, 'left')">👁</button>
+            <button class="trash-btn" type="button" id="trash-left" onclick="clearUpload(event,'row-left','file-left','trash-left')">
+              <img src="iconmonstr-trash-can-filled-240.png" alt="clear">
+            </button>
+          </div>
+        </div>
+
+        <!-- Right -->
+        <div class="upload-row" id="row-right">
+          <input type="file" accept="image/*" onchange="handleUpload(this,'row-right','file-right')">
+          <div class="upload-icon"><img src="iconmonstr-upload-17-240.png" alt="upload"></div>
+          <span class="upload-label">Right View<span class="required">*</span></span>
+          <span class="upload-filename" id="file-right">&#8212;</span>
+          <div class="row-action-btns">
+            <button class="eye-btn" type="button" title="Preview Photo" onclick="previewDentalPhoto(event, 'right')">👁</button>
+            <button class="trash-btn" type="button" id="trash-right" onclick="clearUpload(event,'row-right','file-right','trash-right')">
+              <img src="iconmonstr-trash-can-filled-240.png" alt="clear">
+            </button>
+          </div>
+        </div>
+
+        <!-- Upper -->
+        <div class="upload-row" id="row-upper">
+          <input type="file" accept="image/*" onchange="handleUpload(this,'row-upper','file-upper')">
+          <div class="upload-icon"><img src="iconmonstr-upload-17-240.png" alt="upload"></div>
+          <span class="upload-label">Upper View<span class="required">*</span></span>
+          <span class="upload-filename" id="file-upper">&#8212;</span>
+          <div class="row-action-btns">
+            <button class="eye-btn" type="button" title="Preview Photo" onclick="previewDentalPhoto(event, 'upper')">👁</button>
+            <button class="trash-btn" type="button" id="trash-upper" onclick="clearUpload(event,'row-upper','file-upper','trash-upper')">
+              <img src="iconmonstr-trash-can-filled-240.png" alt="clear">
+            </button>
+          </div>
+        </div>
+
+        <!-- Lower -->
+        <div class="upload-row" id="row-lower">
+          <input type="file" accept="image/*" onchange="handleUpload(this,'row-lower','file-lower')">
+          <div class="upload-icon"><img src="iconmonstr-upload-17-240.png" alt="upload"></div>
+          <span class="upload-label">Lower View<span class="required">*</span></span>
+          <span class="upload-filename" id="file-lower">&#8212;</span>
+          <div class="row-action-btns">
+            <button class="eye-btn" type="button" title="Preview Photo" onclick="previewDentalPhoto(event, 'lower')">👁</button>
+            <button class="trash-btn" type="button" id="trash-lower" onclick="clearUpload(event,'row-lower','file-lower','trash-lower')">
+              <img src="iconmonstr-trash-can-filled-240.png" alt="clear">
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="submit-wrap">
+        <button class="btn btn-lg" id="submit-btn" onclick="handleSubmitAction()">Save Dental Passport</button>
+        <div class="inline-saving-status" id="inline-saving-status">⏳ Saving Passport & Uploading Photos to Cloud Vault...</div>
+      </div>
+
+    </div>
+  </main>
+
+</div><!-- /app-layout -->
+
+<!-- ===== FIX 4: PHOTO PREVIEW MODAL ===== -->
+<div class="modal-overlay" id="photo-preview-modal" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="modal-box">
+    <h3 style="font-size:1.1rem; font-weight:700; color:var(--text-dark); margin-bottom:14px;" id="preview-title">Dental Photo Preview</h3>
+    <img id="preview-modal-img" src="" alt="Dental Photo Preview" class="preview-modal-img">
+    <div>
+      <button class="btn btn-outline" onclick="document.getElementById('photo-preview-modal').classList.remove('open')">Close Preview</button>
+    </div>
+  </div>
+</div>
+
+<!-- Supabase SDK & Config -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const targetParam = urlParams.get('target') || sessionStorage.getItem('targetMember') || 'primary';
+  const isFamilyMember = (targetParam !== 'primary');
+
+  if (isFamilyMember) {
+    document.getElementById('form-heading-text').textContent = (targetParam === 'new') ? 'Add Family Member Dental Passport' : 'Edit Family Member Dental Passport';
+    document.getElementById('form-heading-badge').textContent = 'Family Member';
+    document.getElementById('form-heading-badge').style.background = 'rgba(34,197,94,0.1)';
+    document.getElementById('form-heading-badge').style.color = '#16A34A';
+  }
+
+  const uploadedFileObjects = { front:null, left:null, right:null, upper:null, lower:null };
+  const existingPhotoUrls   = { front:'', left:'', right:'', upper:'', lower:'' };
+  let profilePicFile = null;
+
+  const TRASH_NORMAL = '../iconmonstr-trash-can-filled-240.png';
+  const TRASH_RED    = '../iconmonstr-trash-can-filled-240 (1).png';
+
+  async function handleLogout() {
+    if (confirm('Log out from UNTU Dental Vault?')) {
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
+      sessionStorage.clear();
+      window.location.href = 'auth.html';
+    }
+  }
+
+  function handleUpload(input, rowId, labelId) {
+    if (!input.files || !input.files[0]) return;
+    const key = rowId.replace('row-','');
+    const file = input.files[0];
+    document.getElementById(labelId).textContent = file.name;
+    document.getElementById(labelId).classList.add('filled');
+    document.getElementById(rowId).classList.add('has-file');
+    uploadedFileObjects[key] = file;
+
+    const trashBtn = document.getElementById('trash-' + key);
+    if (trashBtn) {
+      trashBtn.querySelector('img').src = TRASH_RED;
+      trashBtn.style.opacity = '1';
+    }
+    checkReady();
+  }
+
+  function clearUpload(e, rowId, labelId, trashId) {
+    e.stopPropagation(); e.preventDefault();
+    const key = rowId.replace('row-','');
+    const row = document.getElementById(rowId);
+    const inp = row.querySelector('input[type="file"]');
+    document.getElementById(labelId).textContent = '\u2014';
+    document.getElementById(labelId).classList.remove('filled');
+    row.classList.remove('has-file');
+    if (inp) inp.value = '';
+    uploadedFileObjects[key] = null;
+    existingPhotoUrls[key] = '';
+
+    const trashBtn = document.getElementById(trashId);
+    if (trashBtn) {
+      trashBtn.querySelector('img').src = TRASH_NORMAL;
+      trashBtn.style.opacity = '0.25';
+    }
+    checkReady();
+  }
+
+  /* ---- FIX 4: Preview Dental Photo Pop-up ---- */
+  function previewDentalPhoto(e, angleKey) {
+    e.stopPropagation(); e.preventDefault();
+    const modal = document.getElementById('photo-preview-modal');
+    const imgEl = document.getElementById('preview-modal-img');
+    const titleEl = document.getElementById('preview-title');
+
+    titleEl.textContent = `${angleKey.toUpperCase()} View Photo`;
+
+    if (uploadedFileObjects[angleKey]) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        imgEl.src = ev.target.result;
+        modal.classList.add('open');
+      };
+      reader.readAsDataURL(uploadedFileObjects[angleKey]);
+    } else if (existingPhotoUrls[angleKey]) {
+      imgEl.src = existingPhotoUrls[angleKey];
+      modal.classList.add('open');
+    } else {
+      alert(`No photo uploaded yet for ${angleKey.toUpperCase()} View.`);
+    }
+  }
+
+  function checkReady() {
+    const angles = ['front','left','right','upper','lower'];
+    const allDone = angles.every(a => Boolean(uploadedFileObjects[a]) || Boolean(existingPhotoUrls[a]));
+    const btn = document.getElementById('submit-btn');
+    btn.classList.toggle('ready', allDone);
+  }
+
+  function handleProfilePic(input) {
+    if (!input.files || !input.files[0]) return;
+    profilePicFile = input.files[0];
+    const reader = new FileReader();
+    reader.onload = e => {
+      const preview = document.getElementById('pp-preview');
+      preview.src = e.target.result;
+      preview.classList.add('visible');
+      document.getElementById('pp-placeholder').style.display = 'none';
+      if (!isFamilyMember) {
+        sessionStorage.setItem('profilePic', e.target.result);
+      }
+    };
+    reader.readAsDataURL(profilePicFile);
+  }
+
+  function handleSubmitAction() {
+    choosePlan(sessionStorage.getItem('plan') || 'free');
+  }
+
+  function compressImage(file, maxDimension = 1200, quality = 0.8) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height) {
+            if (width > maxDimension) {
+              height = Math.round((height * maxDimension) / width);
+              width = maxDimension;
+            }
+          } else {
+            if (height > maxDimension) {
+              width = Math.round((width * maxDimension) / height);
+              height = maxDimension;
+            }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob((blob) => resolve(blob || file), 'image/jpeg', quality);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function choosePlan(selectedPlan) {
+    const fname = document.getElementById('p-fname').value.trim();
+    const lname = document.getElementById('p-lname').value.trim();
+    const email = document.getElementById('p-email').value.trim();
+    const address = document.getElementById('p-address').value.trim();
+    const age = parseInt(document.getElementById('p-age').value) || null;
+    const gender = document.getElementById('p-gender').value;
+    const relation = document.getElementById('p-relation').value;
+
+    const name = (fname + ' ' + lname).trim() || 'User Profile';
+    document.getElementById('inline-saving-status').style.display = 'block';
+
+    try {
+      let userId = null;
+      if (supabaseClient) {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session) userId = session.user.id;
+      }
+
+      const finalUrls = { ...existingPhotoUrls };
+      let profilePicUrl = sessionStorage.getItem('profilePic') || '';
+
+      if (userId && supabaseClient) {
+        if (profilePicFile) {
+          const compressed = await compressImage(profilePicFile, 400, 0.85);
+          const path = `profiles/${userId}/${targetParam}_avatar_${Date.now()}.jpg`;
+          const { data: storageData } = await supabaseClient.storage
+            .from('untu-storage')
+            .upload(path, compressed, { upsert: true });
+
+          if (storageData) {
+            const { data: publicUrlData } = supabaseClient.storage
+              .from('untu-storage')
+              .getPublicUrl(path);
+            profilePicUrl = publicUrlData.publicUrl;
+          }
+        }
+
+        for (const [angle, fileObj] of Object.entries(uploadedFileObjects)) {
+          if (fileObj) {
+            const compressedBlob = await compressImage(fileObj, 1200, 0.8);
+            const photoPath = `dentals/${userId}/${targetParam}_${angle}_${Date.now()}.jpg`;
+            const { data: photoData } = await supabaseClient.storage
+              .from('untu-storage')
+              .upload(photoPath, compressedBlob, { upsert: true });
+
+            if (photoData) {
+              const { data: photoUrlData } = supabaseClient.storage
+                .from('untu-storage')
+                .getPublicUrl(photoPath);
+              finalUrls[angle] = photoUrlData.publicUrl;
+            }
+          }
+        }
+
+        if (!isFamilyMember) {
+          sessionStorage.setItem('userName', name);
+          sessionStorage.setItem('userEmail', email);
+          sessionStorage.setItem('plan', selectedPlan);
+          if (profilePicUrl) sessionStorage.setItem('profilePic', profilePicUrl);
+
+          await supabaseClient.from('profiles').upsert({
+            id: userId,
+            first_name: fname,
+            last_name: lname,
+            email: email,
+            address: address,
+            age: age,
+            gender: gender,
+            profile_pic_url: profilePicUrl || sessionStorage.getItem('profilePic'),
+            plan: selectedPlan,
+            updated_at: new Date().toISOString()
+          });
+
+          await supabaseClient.from('dental_records').insert({
+            user_id: userId,
+            front_url: finalUrls.front,
+            left_url: finalUrls.left,
+            right_url: finalUrls.right,
+            upper_url: finalUrls.upper,
+            lower_url: finalUrls.lower
+          });
+
+        } else {
+          let familyMemberId = (targetParam !== 'new') ? targetParam : null;
+
+          if (!familyMemberId) {
+            const insertPayload = {
+              name: name,
+              email: email,
+              relationship: relation || 'Family Member',
+              profile_pic_url: profilePicUrl,
+              avatar_url: profilePicUrl
+            };
+            if (userId) {
+              insertPayload.owner_id = userId;
+              insertPayload.user_id = userId;
+            }
+
+            const { data: familyRes, error: famErr } = await supabaseClient
+              .from('family_members')
+              .insert(insertPayload)
+              .select()
+              .single();
+
+            if (famErr) console.warn('family_members insert notice:', famErr);
+            if (familyRes) familyMemberId = familyRes.id;
+          } else {
+            await supabaseClient.from('family_members').update({
+              name: name,
+              email: email,
+              relationship: relation || 'Family Member',
+              profile_pic_url: profilePicUrl,
+              avatar_url: profilePicUrl
+            }).eq('id', familyMemberId);
+          }
+
+          if (familyMemberId) {
+            await supabaseClient.from('dental_records').insert({
+              user_id: userId,
+              family_member_id: familyMemberId,
+              front_url: finalUrls.front,
+              left_url: finalUrls.left,
+              right_url: finalUrls.right,
+              upper_url: finalUrls.upper,
+              lower_url: finalUrls.lower
+            });
+          }
+
+          // Save local member fallback to ensure card immediately appears in UI
+          const localMembers = JSON.parse(sessionStorage.getItem('local_family_members') || '[]');
+          const existingIdx = localMembers.findIndex(m => m.id === familyMemberId);
+          const newMemObj = {
+            id: familyMemberId || 'mem_' + Date.now(),
+            name: name,
+            email: email,
+            relationship: relation || 'Family Member',
+            profile_pic_url: profilePicUrl
+          };
+          if (existingIdx >= 0) localMembers[existingIdx] = newMemObj;
+          else localMembers.push(newMemObj);
+          sessionStorage.setItem('local_family_members', JSON.stringify(localMembers));
+        }
+      }
+
+    } catch (err) {
+      console.warn('Saved locally:', err);
+    } finally {
+      sessionStorage.removeItem('targetMember');
+    }
+
+    setTimeout(() => {
+      window.location.href = 'passport.html';
+    }, 800);
+  }
+
+  async function loadExistingPassportData() {
+    const currentUserName = sessionStorage.getItem('userName') || 'User Profile';
+    document.getElementById('topbar-username').textContent = currentUserName;
+
+    const currentPic = sessionStorage.getItem('profilePic');
+    if (currentPic) {
+      document.getElementById('topbar-avatar-img').src = currentPic;
+      document.getElementById('topbar-avatar-img').style.display = 'block';
+      document.getElementById('topbar-avatar-placeholder').style.display = 'none';
+    }
+
+    if (supabaseClient) {
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session) {
+          const userId = session.user.id;
+
+          if (!isFamilyMember) {
+            const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', userId).single();
+            if (profile) {
+              if (profile.first_name) document.getElementById('p-fname').value = profile.first_name;
+              if (profile.last_name) document.getElementById('p-lname').value = profile.last_name;
+              if (profile.email) document.getElementById('p-email').value = profile.email;
+              if (profile.address) document.getElementById('p-address').value = profile.address;
+              if (profile.age) document.getElementById('p-age').value = profile.age;
+              if (profile.gender) document.getElementById('p-gender').value = profile.gender;
+              document.getElementById('p-relation').value = 'self';
+
+              if (profile.profile_pic_url) {
+                document.getElementById('pp-preview').src = profile.profile_pic_url;
+                document.getElementById('pp-preview').classList.add('visible');
+                document.getElementById('pp-placeholder').style.display = 'none';
+              }
+            }
+
+            const { data: records } = await supabaseClient
+              .from('dental_records')
+              .select('*')
+              .eq('user_id', userId)
+              .is('family_member_id', null)
+              .order('created_at', { ascending: false })
+              .limit(1);
+
+            if (records && records.length > 0) {
+              const rec = records[0];
+              const angles = ['front','left','right','upper','lower'];
+              angles.forEach(angle => {
+                const url = rec[angle + '_url'];
+                if (url) {
+                  existingPhotoUrls[angle] = url;
+                  const label = document.getElementById('file-' + angle);
+                  label.textContent = '✓ Stored Photo';
+                  label.classList.add('filled');
+                  document.getElementById('row-' + angle).classList.add('has-file');
+
+                  const trashBtn = document.getElementById('trash-' + angle);
+                  if (trashBtn) {
+                    trashBtn.querySelector('img').src = TRASH_RED;
+                    trashBtn.style.opacity = '1';
+                  }
+                }
+              });
+              checkReady();
+            }
+          } else if (targetParam !== 'new') {
+            const { data: fMember } = await supabaseClient.from('family_members').select('*').eq('id', targetParam).single();
+            if (fMember) {
+              const parts = (fMember.name || '').split(' ');
+              document.getElementById('p-fname').value = parts[0] || '';
+              document.getElementById('p-lname').value = parts.slice(1).join(' ') || '';
+              if (fMember.email) document.getElementById('p-email').value = fMember.email;
+              if (fMember.relationship) document.getElementById('p-relation').value = fMember.relationship;
+              if (fMember.profile_pic_url) {
+                document.getElementById('pp-preview').src = fMember.profile_pic_url;
+                document.getElementById('pp-preview').classList.add('visible');
+                document.getElementById('pp-placeholder').style.display = 'none';
+              }
+            }
+
+            const { data: fRecords } = await supabaseClient
+              .from('dental_records')
+              .select('*')
+              .eq('family_member_id', targetParam)
+              .order('created_at', { ascending: false })
+              .limit(1);
+
+            if (fRecords && fRecords.length > 0) {
+              const rec = fRecords[0];
+              const angles = ['front','left','right','upper','lower'];
+              angles.forEach(angle => {
+                const url = rec[angle + '_url'];
+                if (url) {
+                  existingPhotoUrls[angle] = url;
+                  const label = document.getElementById('file-' + angle);
+                  label.textContent = '✓ Stored Photo';
+                  label.classList.add('filled');
+                  document.getElementById('row-' + angle).classList.add('has-file');
+
+                  const trashBtn = document.getElementById('trash-' + angle);
+                  if (trashBtn) {
+                    trashBtn.querySelector('img').src = TRASH_RED;
+                    trashBtn.style.opacity = '1';
+                  }
+                }
+              });
+              checkReady();
+            }
+          }
+        }
+      } catch (e) {
+        console.log('Session sync:', e);
+      }
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', loadExistingPassportData);
+</script>
+</body>
+</html>

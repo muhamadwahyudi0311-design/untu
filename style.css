@@ -1,0 +1,261 @@
+/* ============================================================
+   UNTU — Shared Design System & Mobile Responsive Engine
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
+
+/* ---- Tokens ---- */
+:root {
+  --orange:      #E8793A;
+  --orange-light:#F4924A;
+  --orange-muted:#F0A96B;
+  --bg:          #EEF1F3;
+  --bg-section:  #E3E8EC;
+  --bg-dark:     #2C3645;
+  --bg-dark-2:   #1F2A38;
+  --white:       #FFFFFF;
+  --text-dark:   #2C3645;
+  --text-mid:    #4A5A6E;
+  --text-muted:  #8A9BB0;
+  --border:      #D4DBE2;
+  --shadow:      0 4px 24px rgba(44,54,69,0.10);
+  --shadow-sm:   0 2px 8px  rgba(44,54,69,0.08);
+  --radius:      12px;
+  --radius-lg:   20px;
+  --radius-pill: 999px;
+  --font-logo:   'Oswald', sans-serif;
+  --font-mono:   'Courier Prime', monospace;
+  --font-ui:     'DM Sans', sans-serif;
+}
+
+/* ---- Reset ---- */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-ui);
+  background: var(--bg);
+  color: var(--text-dark);
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-width: 100%; height: auto; }
+a  { color: inherit; text-decoration: none; }
+button { cursor: pointer; font-family: var(--font-ui); border: none; outline: none; }
+
+/* ---- Logo ---- */
+.untu-logo {
+  font-family: var(--font-logo);
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--orange);
+  letter-spacing: 3px;
+  line-height: 1;
+}
+.untu-logo.large { font-size: 4.5rem; letter-spacing: 6px; }
+.untu-logo.small { font-size: 1.8rem; letter-spacing: 2px; }
+.untu-tagline {
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+
+/* ---- Buttons ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 36px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: none;
+}
+.btn-primary {
+  background: var(--orange);
+  color: var(--white);
+}
+.btn-primary:hover { background: var(--orange-light); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(232,121,58,0.35); }
+.btn-outline {
+  background: transparent;
+  color: var(--text-dark);
+  border: 2px solid var(--border);
+}
+.btn-outline:hover { border-color: var(--orange); color: var(--orange); }
+.btn-dark {
+  background: var(--bg-dark);
+  color: var(--white);
+}
+.btn-dark:hover { background: var(--bg-dark-2); }
+.btn-lg { padding: 18px 52px; font-size: 1.1rem; }
+
+/* ---- Footer (shared) ---- */
+.site-footer {
+  background: var(--bg-dark);
+  color: var(--white);
+  padding: 52px 40px 32px;
+  text-align: center;
+}
+.site-footer .untu-logo { margin-bottom: 4px; }
+.site-footer .untu-tagline { color: rgba(255,255,255,0.45); margin-bottom: 28px; }
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.footer-links a {
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.65);
+  transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--orange); }
+.footer-copy {
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.35);
+}
+
+/* ---- Forms (shared) ---- */
+.form-input {
+  width: 100%;
+  padding: 14px 20px;
+  background: var(--white);
+  border: none;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  color: var(--text-dark);
+  box-shadow: var(--shadow-sm);
+  outline: none;
+  transition: box-shadow 0.2s;
+}
+.form-input::placeholder { color: var(--text-muted); }
+.form-input:focus { box-shadow: 0 0 0 2px var(--orange), var(--shadow-sm); }
+
+/* ---- Utility ---- */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+.text-orange { color: var(--orange); }
+.text-center { text-align: center; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+/* ============================================================
+   GLOBAL MOBILE RESPONSIVE MEDIA QUERIES (< 768px)
+   ============================================================ */
+@media (max-width: 768px) {
+  body { overflow-x: hidden; }
+
+  .container { padding: 0 16px; }
+
+  /* Layout adaptation */
+  .app-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: 100vh !important;
+    overflow-y: auto !important;
+  }
+
+  /* Topbar Mobile */
+  .app-topbar {
+    padding: 12px 16px !important;
+    height: auto !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 100 !important;
+  }
+  .topbar-subtitle { display: none !important; }
+  .topbar-divider { display: none !important; }
+  .topbar-right { gap: 8px !important; }
+  .topbar-user span { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Sidebar Mobile -> Horizontal scrollable navbar */
+  .app-sidebar {
+    width: 100% !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--border) !important;
+    padding: 8px 12px !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    overflow-x: auto !important;
+    background: var(--white) !important;
+  }
+  .sidebar-nav {
+    display: flex !important;
+    flex-direction: row !important;
+    width: 100% !important;
+    gap: 4px !important;
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+  }
+  .sidebar-nav li { flex-shrink: 0 !important; }
+  .sidebar-nav li a, .sidebar-nav li button {
+    padding: 8px 14px !important;
+    font-size: 0.82rem !important;
+    border-radius: var(--radius-pill) !important;
+  }
+  .app-sidebar > div { display: none !important; }
+
+  /* Main Area Mobile */
+  .app-main {
+    padding: 20px 16px 40px !important;
+    overflow-y: visible !important;
+  }
+
+  /* Forms & Cards Mobile */
+  .setting-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+    padding: 14px 16px !important;
+  }
+  .setting-control { width: 100% !important; }
+  .setting-input, .setting-select {
+    width: 100% !important;
+  }
+
+  .send-emergency-wrap {
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+  .send-emergency-wrap .btn {
+    width: 100% !important;
+  }
+
+  /* Modals Mobile */
+  .modal-box {
+    padding: 24px 18px !important;
+    max-width: 95% !important;
+    width: 95% !important;
+    border-radius: 16px !important;
+  }
+  .plan-cards {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  /* Auth page mobile */
+  .auth-page {
+    grid-template-columns: 1fr !important;
+  }
+  .auth-photo { display: none !important; }
+  .auth-form-panel {
+    padding: 36px 20px !important;
+  }
+  .auth-form .form-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Buttons */
+  .btn-lg {
+    padding: 14px 28px !important;
+    font-size: 1rem !important;
+  }
+}
