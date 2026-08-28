@@ -1,0 +1,176 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UNTU - AI Detection</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦷</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: var(--bg); height: 100vh; overflow: hidden; }
+
+    .app-layout {
+      display: grid;
+      grid-template-rows: 64px 1fr;
+      grid-template-columns: 200px 1fr;
+      height: 100vh;
+    }
+
+    /* TOPBAR */
+    .app-topbar {
+      grid-column: 1 / -1;
+      background: var(--white);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px;
+      box-shadow: 0 1px 0 var(--border); z-index: 10;
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 10px; }
+    .topbar-brand .untu-logo { font-size: 1.6rem; letter-spacing: 2px; text-decoration: none; color: var(--text-dark); }
+    .topbar-divider { width: 1px; height: 22px; background: var(--border); }
+    .topbar-subtitle { font-size: 0.9rem; font-weight: 500; color: var(--text-mid); }
+
+    /* SIDEBAR */
+    .app-sidebar {
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      padding: 32px 0;
+    }
+    .sidebar-nav { list-style: none; }
+    .sidebar-nav li a, .sidebar-nav li button {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 12px 28px;
+      font-size: 0.9rem; font-weight: 600;
+      color: var(--text-muted); background: none; border: none;
+      text-align: left; cursor: pointer;
+      transition: color 0.2s, background 0.2s; text-decoration: none;
+    }
+    .sidebar-nav li.active a { color: var(--text-dark); }
+    .sidebar-nav li a:hover, .sidebar-nav li button:hover {
+      color: var(--orange); background: rgba(232,121,58,0.05);
+    }
+
+    /* MAIN */
+    .app-main { overflow-y: auto; padding: 40px 48px; }
+
+    /* MEMBER CARD */
+    .app-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      max-width: 680px;
+      margin-bottom: 16px;
+    }
+    .member-card {
+      display: flex; align-items: center;
+      padding: 28px 28px; gap: 20px;
+    }
+    .member-info { flex: 1; }
+    .member-name { font-size: 1rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+    .member-email { font-size: 0.88rem; color: var(--text-mid); margin-bottom: 6px; }
+    .ai-status {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.88rem; color: var(--text-mid); font-weight: 500;
+    }
+    .ai-status .check-circle {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #22C55E; display: flex; align-items: center; justify-content: center;
+    }
+    .ai-status .check-circle img { width: 12px; height: 12px; filter: brightness(0) invert(1); }
+    .member-photo {
+      width: 80px; height: 80px; border-radius: var(--radius);
+      overflow: hidden; flex-shrink: 0; background: var(--bg-section);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .member-photo img.profile { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .member-photo img.placeholder { width: 36px; height: 36px; opacity: 0.25; }
+
+    .member-card-link {
+      display: block; text-decoration: none;
+      transition: box-shadow 0.2s; border-radius: var(--radius-lg);
+    }
+    .member-card-link:hover .app-card { box-shadow: 0 6px 24px rgba(44,54,69,0.14); }
+
+    .add-family-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 36px 28px;
+      max-width: 680px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s; border: none; width: 100%;
+      font-family: var(--font-ui);
+    }
+    .add-family-card:hover { box-shadow: var(--shadow); }
+    .add-family-label { font-size: 1rem; font-weight: 600; color: var(--text-dark); }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- TOP BAR -->
+  <header class="app-topbar">
+    <div class="topbar-brand">
+      <a href="passport.html" class="untu-logo">UNTU</a>
+      <div class="topbar-divider"></div>
+      <span class="topbar-subtitle">Your Dental Passport</span>
+    </div>
+  </header>
+
+  <!-- SIDEBAR FIX 5: Dental Passport links to passport.html -->
+  <aside class="app-sidebar">
+    <ul class="sidebar-nav">
+      <li><a href="passport.html">Dental Passport</a></li>
+      <li class="active"><a href="ai-detection.html">AI Detection &#x1F451;</a></li>
+      <li><a href="settings.html">Settings</a></li>
+      <li><a href="help.html">Help</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="app-main">
+
+    <!-- Member card - clickable to ai-result.html -->
+    <a class="member-card-link" href="ai-result.html">
+      <div class="app-card">
+        <div class="member-card">
+          <div class="member-info">
+            <p class="member-name" id="disp-name">User Profile</p>
+            <p class="member-email" id="disp-email">user@untu.app</p>
+            <div class="ai-status">
+              AI Detection Complete
+              <span class="check-circle">
+                <img src="iconmonstr-check-mark-16-96.png" alt="check">
+              </span>
+            </div>
+          </div>
+          <div class="member-photo">
+            <img class="profile" id="disp-photo" src="" alt="Profile">
+            <img class="placeholder" id="disp-placeholder" src="iconmonstr-user-20-240.png" alt="user">
+          </div>
+        </div>
+      </div>
+    </a>
+
+    <!-- Add Family Member - goes to upload.html?target=new -->
+    <button class="add-family-card" onclick="sessionStorage.setItem('targetMember','new'); window.location.href='upload.html?target=new'">
+      <span class="add-family-label">Add Family Member</span>
+    </button>
+
+  </main>
+</div>
+
+<script>
+  const uName = sessionStorage.getItem('userName') || 'User Profile';
+  const uMail = sessionStorage.getItem('userEmail') || 'user@untu.app';
+  const uPic  = sessionStorage.getItem('profilePic');
+
+  document.getElementById('disp-name').textContent  = uName;
+  document.getElementById('disp-email').textContent = uMail;
+  if (uPic) {
+    document.getElementById('disp-photo').src = uPic;
+    document.getElementById('disp-photo').style.display = 'block';
+    document.getElementById('disp-placeholder').style.display = 'none';
+  }
+</script>
+</body>
+</html>

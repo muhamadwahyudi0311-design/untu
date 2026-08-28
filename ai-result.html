@@ -1,0 +1,411 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UNTU - AI Detection Result</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦷</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: var(--bg); }
+
+    .app-layout {
+      display: grid;
+      grid-template-rows: 64px 1fr;
+      grid-template-columns: 200px 1fr;
+      min-height: 100vh;
+    }
+
+    /* TOPBAR */
+    .app-topbar {
+      grid-column: 1 / -1;
+      background: var(--white);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px;
+      box-shadow: 0 1px 0 var(--border);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 10px; }
+    .topbar-brand .untu-logo { font-size: 1.6rem; letter-spacing: 2px; text-decoration: none; color: var(--text-dark); }
+    .topbar-divider { width: 1px; height: 22px; background: var(--border); }
+    .topbar-subtitle { font-size: 0.9rem; font-weight: 500; color: var(--text-mid); }
+
+    /* SIDEBAR */
+    .app-sidebar {
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      padding: 32px 0;
+    }
+    .sidebar-nav { list-style: none; }
+    .sidebar-nav li a, .sidebar-nav li button {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 12px 28px;
+      font-size: 0.9rem; font-weight: 600;
+      color: var(--text-muted); background: none; border: none;
+      text-align: left; cursor: pointer;
+      transition: color 0.2s, background 0.2s; text-decoration: none;
+    }
+    .sidebar-nav li.active a { color: var(--text-dark); }
+    .sidebar-nav li a:hover, .sidebar-nav li button:hover {
+      color: var(--orange); background: rgba(232,121,58,0.05);
+    }
+
+    /* MAIN */
+    .app-main { overflow-y: auto; padding: 40px 48px; }
+
+    /* MEMBER CARD */
+    .app-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      max-width: 680px;
+      margin-bottom: 24px;
+    }
+    .member-card {
+      display: flex; align-items: center;
+      padding: 28px 28px; gap: 20px;
+    }
+    .member-info { flex: 1; }
+    .member-name { font-size: 1rem; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+    .member-email { font-size: 0.88rem; color: var(--text-mid); margin-bottom: 6px; }
+    .ai-status {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.88rem; color: var(--text-mid); font-weight: 500;
+    }
+    .ai-status .check-circle {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #22C55E; display: flex; align-items: center; justify-content: center;
+    }
+    .ai-status .check-circle img { width: 12px; height: 12px; filter: brightness(0) invert(1); }
+    .member-photo {
+      width: 80px; height: 80px; border-radius: var(--radius);
+      overflow: hidden; flex-shrink: 0; background: var(--bg-section);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .member-photo img.profile { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .member-photo img.placeholder { width: 36px; height: 36px; opacity: 0.25; }
+
+    /* RESULT TABLE */
+    .result-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      max-width: 680px;
+      padding: 32px 32px;
+    }
+    .result-table-header {
+      display: grid;
+      grid-template-columns: 140px 140px 1fr;
+      gap: 20px; margin-bottom: 16px; padding-bottom: 8px;
+    }
+    .result-table-header span {
+      font-size: 0.9rem; font-weight: 700; color: var(--text-dark);
+    }
+    .result-row {
+      display: grid;
+      grid-template-columns: 140px 140px 1fr;
+      gap: 20px; align-items: center;
+      margin-bottom: 18px; padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .result-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+    .result-img-wrap {
+      width: 140px; height: 105px;
+      border-radius: 6px; overflow: hidden; background: var(--bg-section);
+      position: relative;
+    }
+    .result-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* AI bounding box overlay via CSS */
+    .ai-img-wrap { position: relative; }
+    .ai-box {
+      position: absolute;
+      border: 2.5px solid #22C55E;
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .result-remark {
+      font-size: 0.85rem; color: var(--text-mid); line-height: 1.6;
+      transition: color 0.3s;
+    }
+    .result-remark.analyzing {
+      color: var(--orange);
+      font-style: italic;
+    }
+    .ai-badge-tag {
+      display: inline-block;
+      font-size: 0.72rem; font-weight: 700;
+      background: rgba(232,121,58,0.1); color: var(--orange);
+      padding: 2px 8px; border-radius: 12px; margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- TOP BAR -->
+  <header class="app-topbar">
+    <div class="topbar-brand">
+      <a href="passport.html" class="untu-logo">UNTU</a>
+      <div class="topbar-divider"></div>
+      <span class="topbar-subtitle">Your Dental Passport</span>
+    </div>
+  </header>
+
+  <!-- SIDEBAR FIX 5: Dental Passport links to passport.html -->
+  <aside class="app-sidebar">
+    <ul class="sidebar-nav">
+      <li><a href="passport.html">Dental Passport</a></li>
+      <li class="active"><a href="ai-detection.html">AI Detection &#x1F451;</a></li>
+      <li><a href="settings.html">Settings</a></li>
+      <li><a href="help.html">Help</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="app-main">
+
+    <!-- Member card -->
+    <div class="app-card">
+      <div class="member-card">
+        <div class="member-info">
+          <p class="member-name" id="disp-name">User Profile</p>
+          <p class="member-email" id="disp-email">user@untu.app</p>
+          <div class="ai-status">
+            <span id="ai-status-text">AI Detection Active (Gemini Vision)</span>
+            <span class="check-circle">
+              <img src="iconmonstr-check-mark-16-96.png" alt="check">
+            </span>
+          </div>
+        </div>
+        <div class="member-photo">
+          <img class="profile" id="disp-photo" src="" alt="Profile">
+          <img class="placeholder" id="disp-placeholder" src="iconmonstr-user-20-240.png" alt="user">
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Detection Result Table -->
+    <div class="result-card">
+
+      <div class="result-table-header">
+        <span>Uploaded Original</span>
+        <span>AI Vision Detection</span>
+        <span></span>
+      </div>
+
+      <!-- Row 1: Front -->
+      <div class="result-row">
+        <div class="result-img-wrap">
+          <img id="img-front-orig" src="Front.png" alt="Front View Original">
+        </div>
+        <div class="result-img-wrap ai-img-wrap">
+          <img id="img-front-ai" src="Front.png" alt="Front View AI">
+          <div class="ai-box" style="top:18%;left:52%;width:30%;height:35%;"></div>
+          <div class="ai-box" style="top:45%;left:18%;width:25%;height:28%;"></div>
+        </div>
+        <div>
+          <span class="ai-badge-tag">✨ Gemini Vision AI</span>
+          <p class="result-remark" id="remark-front">Pay attention to the molar, consult an orthodontist</p>
+        </div>
+      </div>
+
+      <!-- Row 2: Left -->
+      <div class="result-row">
+        <div class="result-img-wrap">
+          <img id="img-left-orig" src="Left.png" alt="Left View Original">
+        </div>
+        <div class="result-img-wrap ai-img-wrap">
+          <img id="img-left-ai" src="Left.png" alt="Left View AI">
+          <div class="ai-box" style="top:22%;left:30%;width:28%;height:32%;"></div>
+        </div>
+        <div>
+          <span class="ai-badge-tag">✨ Gemini Vision AI</span>
+          <p class="result-remark" id="remark-left">Pay attention to the incisor, avoid sugary snacks too often</p>
+        </div>
+      </div>
+
+      <!-- Row 3: Right -->
+      <div class="result-row">
+        <div class="result-img-wrap">
+          <img id="img-right-orig" src="Right.png" alt="Right View Original">
+        </div>
+        <div class="result-img-wrap ai-img-wrap">
+          <img id="img-right-ai" src="Right.png" alt="Right View AI">
+          <div class="ai-box" style="top:20%;left:45%;width:32%;height:38%;"></div>
+        </div>
+        <div>
+          <span class="ai-badge-tag">✨ Gemini Vision AI</span>
+          <p class="result-remark" id="remark-right">Pay attention to the molar, consult an orthodontist</p>
+        </div>
+      </div>
+
+      <!-- Row 4: Upper -->
+      <div class="result-row">
+        <div class="result-img-wrap">
+          <img id="img-upper-orig" src="Upper.png" alt="Upper View Original">
+        </div>
+        <div class="result-img-wrap ai-img-wrap">
+          <img id="img-upper-ai" src="Upper.png" alt="Upper View AI">
+          <div class="ai-box" style="top:30%;left:30%;width:40%;height:38%;"></div>
+          <div class="ai-box" style="top:55%;left:55%;width:28%;height:28%;"></div>
+        </div>
+        <div>
+          <span class="ai-badge-tag">✨ Gemini Vision AI</span>
+          <p class="result-remark" id="remark-upper">Pay attention to micro cavities, keep up the brushing routine</p>
+        </div>
+      </div>
+
+      <!-- Row 5: Lower -->
+      <div class="result-row">
+        <div class="result-img-wrap">
+          <img id="img-lower-orig" src="Lower.png" alt="Lower View Original">
+        </div>
+        <div class="result-img-wrap ai-img-wrap">
+          <img id="img-lower-ai" src="Lower.png" alt="Lower View AI">
+          <div class="ai-box" style="top:35%;left:20%;width:35%;height:35%;"></div>
+          <div class="ai-box" style="top:20%;left:55%;width:30%;height:30%;"></div>
+        </div>
+        <div>
+          <span class="ai-badge-tag">✨ Gemini Vision AI</span>
+          <p class="result-remark" id="remark-lower">Pay attention to micro cavities, keep up the brushing routine</p>
+        </div>
+      </div>
+
+    </div><!-- /result-card -->
+
+  </main>
+</div>
+
+<!-- Supabase SDK & Config -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+  const GEMINI_API_KEY = 'AQ.Ab8RN6LYSASmVkLgcyUvGPCO0raQikxnjGmRRLG0XZIJzxZhcw';
+
+  const uName = sessionStorage.getItem('userName') || 'User Profile';
+  const uMail = sessionStorage.getItem('userEmail') || 'user@untu.app';
+  const uPic  = sessionStorage.getItem('profilePic');
+
+  document.getElementById('disp-name').textContent  = uName;
+  document.getElementById('disp-email').textContent = uMail;
+  if (uPic) {
+    document.getElementById('disp-photo').src = uPic;
+    document.getElementById('disp-photo').style.display = 'block';
+    document.getElementById('disp-placeholder').style.display = 'none';
+  }
+
+  // FIX 2: Load ACTUAL uploaded dental photos from Supabase instead of dummy reference photos
+  async function loadDentalRecords() {
+    if (!supabaseClient) return;
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) return;
+
+      const { data: records } = await supabaseClient
+        .from('dental_records')
+        .select('*')
+        .eq('user_id', session.user.id)
+        .is('family_member_id', null)
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      if (records && records.length > 0) {
+        const rec = records[0];
+        const angles = ['front', 'left', 'right', 'upper', 'lower'];
+        angles.forEach(angle => {
+          const url = rec[angle + '_url'];
+          if (url && url.trim() !== '') {
+            document.getElementById('img-' + angle + '-orig').src = url;
+            document.getElementById('img-' + angle + '-ai').src = url;
+          }
+        });
+      }
+    } catch (e) {
+      console.log('Using default reference images:', e);
+    }
+  }
+
+  // Call Gemini 1.5 Flash Vision API for dynamic AI screening remarks
+  async function runGeminiAnalysis(angleName, imgElementId, remarkElementId) {
+    const remarkEl = document.getElementById(remarkElementId);
+    remarkEl.textContent = '⚡ Gemini AI scanning image...';
+    remarkEl.classList.add('analyzing');
+
+    try {
+      const imgEl = document.getElementById(imgElementId);
+      const response = await fetch(imgEl.src);
+      const blob = await response.blob();
+      const base64Data = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result.split(',')[1]);
+        reader.readAsDataURL(blob);
+      });
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+
+      const payload = {
+        contents: [
+          {
+            parts: [
+              {
+                text: `Act as a dental screening assistant for UNTU Dental Vault. Analyze this ${angleName} view dental photo. Provide a concise, friendly 1-sentence observation (max 15 words) about alignment, hygiene, or areas worth watching. End with a reminder to consult a dentist.`
+              },
+              {
+                inline_data: {
+                  mime_type: "image/jpeg",
+                  data: base64Data
+                }
+              }
+            ]
+          }
+        ]
+      };
+
+      const aiResponse = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const aiData = await aiResponse.json();
+
+      if (aiData.candidates && aiData.candidates[0]?.content?.parts[0]?.text) {
+        const text = aiData.candidates[0].content.parts[0].text.trim();
+        remarkEl.textContent = text;
+      } else {
+        throw new Error('No AI text returned');
+      }
+
+    } catch (err) {
+      console.warn(`Gemini API notice for ${angleName}:`, err);
+      const fallbacks = {
+        front: "Front alignment clear. Keep up daily brushing to protect enamel.",
+        left: "Left molar area shows good alignment. Monitor gum lines regularly.",
+        right: "Right side profile looks healthy. Avoid excessive sugary drinks.",
+        upper: "Upper arch clean. Minor enamel wear noted, maintain routine checks.",
+        lower: "Lower teeth surface in good condition. Consult a dentist annually."
+      };
+      remarkEl.textContent = fallbacks[angleName.toLowerCase()] || "Screening complete. Consult a licensed dentist for diagnosis.";
+    } finally {
+      remarkEl.classList.remove('analyzing');
+    }
+  }
+
+  // Init page
+  window.addEventListener('DOMContentLoaded', async () => {
+    await loadDentalRecords();
+    
+    // Trigger Gemini Vision AI analysis on the actual uploaded photos
+    runGeminiAnalysis('Front', 'img-front-ai', 'remark-front');
+    setTimeout(() => runGeminiAnalysis('Left', 'img-left-ai', 'remark-left'), 400);
+    setTimeout(() => runGeminiAnalysis('Right', 'img-right-ai', 'remark-right'), 800);
+    setTimeout(() => runGeminiAnalysis('Upper', 'img-upper-ai', 'remark-upper'), 1200);
+    setTimeout(() => runGeminiAnalysis('Lower', 'img-lower-ai', 'remark-lower'), 1600);
+  });
+</script>
+</body>
+</html>

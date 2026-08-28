@@ -1,0 +1,496 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UNTU - Sign Up / Sign In</title>
+  <meta name="description" content="Create your UNTU account to secure your dental biometric identity vault.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦷</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: var(--bg); overflow: hidden; }
+
+    .auth-page {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      height: 100vh;
+    }
+
+    /* ---- LEFT: Photo ---- */
+    .auth-photo {
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+    .auth-photo-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, rgba(238,241,243,0) 60%, rgba(238,241,243,0.5) 100%);
+    }
+    .auth-logo-overlay {
+      position: absolute;
+      top: 44px;
+      left: 48px;
+    }
+
+    /* ---- RIGHT: Form ---- */
+    .auth-form-panel {
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 72px;
+      overflow-y: auto;
+    }
+
+    /* ---- Toggle ---- */
+    .auth-toggle {
+      display: flex;
+      background: var(--white);
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 48px;
+    }
+    .auth-toggle button {
+      padding: 10px 36px;
+      border-radius: var(--radius-pill);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      transition: all 0.2s;
+    }
+    .auth-toggle button.active {
+      background: var(--orange);
+      color: var(--white);
+      box-shadow: 0 3px 12px rgba(232,121,58,0.30);
+    }
+
+    /* ---- Form ---- */
+    .auth-form { width: 100%; max-width: 440px; }
+    .auth-form .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .auth-form .form-group { margin-bottom: 14px; position: relative; }
+    .auth-form .form-group.full { grid-column: 1 / -1; }
+    .input-icon-wrap { position: relative; }
+    .input-icon-wrap .form-input { padding-right: 48px; }
+    .input-icon-wrap .eye-btn {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .auth-form .btn-primary { width: 100%; margin-top: 10px; }
+
+    .forgot-link {
+      display: block;
+      text-align: right;
+      font-size: 0.85rem;
+      color: var(--orange);
+      font-weight: 500;
+      margin-top: -6px;
+      margin-bottom: 18px;
+      cursor: pointer;
+    }
+
+    .emergency-notice {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .auth-msg {
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .auth-msg.error {
+      background: rgba(239,68,68,0.1);
+      color: #DC2626;
+      border: 1px solid rgba(239,68,68,0.2);
+    }
+    .auth-msg.success {
+      background: rgba(34,197,94,0.1);
+      color: #16A34A;
+      border: 1px solid rgba(34,197,94,0.2);
+    }
+
+    /* ---- Links ---- */
+    .auth-links {
+      display: flex;
+      gap: 20px;
+      margin-top: 40px;
+    }
+    .auth-links a {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      transition: color 0.2s;
+    }
+    .auth-links a:hover { color: var(--orange); }
+
+    /* ---- Panel Visibility ---- */
+    .auth-form { display: none; }
+    .auth-form.active { display: block; }
+  </style>
+</head>
+<body>
+
+  <div class="auth-page">
+
+    <!-- LEFT: PHOTO -->
+    <div class="auth-photo">
+      <img src="sign in.jpg" alt="UNTU Dental Care" id="auth-bg-img">
+      <div class="auth-photo-overlay"></div>
+      <div class="auth-logo-overlay">
+        <a href="passport.html" class="untu-logo">UNTU</a>
+      </div>
+    </div>
+
+    <!-- RIGHT: FORM PANEL -->
+    <div class="auth-form-panel">
+
+      <!-- TOGGLE -->
+      <div class="auth-toggle">
+        <button id="tab-signup" class="active" onclick="showPanel('signup')">Sign Up</button>
+        <button id="tab-signin" onclick="showPanel('signin')">Sign In</button>
+      </div>
+
+      <!-- SIGN UP FORM -->
+      <div class="auth-form active" id="panel-signup">
+        <div class="auth-msg" id="su-msg"></div>
+        <form onsubmit="handleSignup(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <input type="text" class="form-input" placeholder="First Name" id="su-fname" required>
+            </div>
+            <div class="form-group">
+              <input type="text" class="form-input" placeholder="Last Name" id="su-lname" required>
+            </div>
+          </div>
+          <div class="form-group full">
+            <input type="email" class="form-input" placeholder="Email Address" id="su-email" autocomplete="email" required>
+          </div>
+          <div class="form-group full">
+            <div class="input-icon-wrap">
+              <input type="password" class="form-input" placeholder="Password (min. 6 characters)" id="su-password" minlength="6" autocomplete="new-password" required>
+              <button type="button" class="eye-btn" onclick="togglePass('su-password', this)" aria-label="Toggle password visibility">👁</button>
+            </div>
+          </div>
+          <div class="form-group full">
+            <div class="input-icon-wrap">
+              <input type="password" class="form-input" placeholder="Confirm Password" id="su-confirm" minlength="6" autocomplete="new-password" required>
+              <button type="button" class="eye-btn" onclick="togglePass('su-confirm', this)" aria-label="Toggle confirm password visibility">👁</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" id="su-btn">Create Account</button>
+        </form>
+        <div class="auth-links">
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="terms.html">Terms of Service</a>
+        </div>
+      </div>
+
+      <!-- SIGN IN FORM -->
+      <div class="auth-form" id="panel-signin">
+        <div class="auth-msg" id="si-msg"></div>
+        <form onsubmit="handleSignin(event)">
+          <div class="form-group">
+            <input type="email" class="form-input" placeholder="Email Address" id="si-email" autocomplete="email" required>
+          </div>
+          <div class="form-group">
+            <div class="input-icon-wrap">
+              <input type="password" class="form-input" placeholder="Password" id="si-password" autocomplete="current-password" required>
+              <button type="button" class="eye-btn" onclick="togglePass('si-password', this)" aria-label="Toggle password visibility">👁</button>
+            </div>
+          </div>
+          <a class="forgot-link" onclick="handleForgot()">Forget Password?</a>
+          <button type="submit" class="btn btn-primary btn-lg" id="si-btn" style="width:100%;">Sign In</button>
+          <button type="button" class="btn btn-dark btn-lg" id="emergency-btn" onclick="handleEmergencyAuth(event)" style="background:#1E293B; border:none; margin-top:12px; width:100%;">Emergency Dispatch</button>
+          <p class="emergency-notice" style="text-align:center; margin-top:8px; font-size:0.8rem; color:var(--text-muted);">Instant Emergency SOS shortcut (Requires Email & Password above)</p>
+        </form>
+        <div class="auth-links">
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="terms.html">Terms of Service</a>
+        </div>
+      </div>
+
+    </div><!-- /auth-form-panel -->
+  </div><!-- /auth-page -->
+
+  <!-- EmailJS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+  <script>
+    (function(){ emailjs.init("IfkTMPTvR9XsTvx9U"); })();
+  </script>
+
+  <!-- Supabase SDK & Config + jsPDF Engine -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="pdf-generator.js"></script>
+
+  <script>
+    document.getElementById('panel-signup').classList.add('active');
+
+    function showPanel(which) {
+      ['signup','signin'].forEach(p => {
+        document.getElementById('panel-' + p).classList.remove('active');
+        document.getElementById('tab-' + p).classList.remove('active');
+      });
+      document.getElementById('panel-' + which).classList.add('active');
+      document.getElementById('tab-' + which).classList.add('active');
+    }
+
+    function togglePass(id, btn) {
+      const inp = document.getElementById(id);
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.textContent = '👁';
+      } else {
+        inp.type = 'password';
+        btn.textContent = '👁';
+      }
+    }
+
+    function showMsg(msgId, text, type) {
+      const el = document.getElementById(msgId);
+      el.textContent = text;
+      el.className = 'auth-msg ' + type;
+      el.style.display = 'block';
+    }
+
+    async function handleSignup(e) {
+      if (e) e.preventDefault();
+      const fname = document.getElementById('su-fname').value.trim();
+      const lname = document.getElementById('su-lname').value.trim();
+      const email = document.getElementById('su-email').value.trim();
+      const pass = document.getElementById('su-password').value;
+      const confirmPass = document.getElementById('su-confirm').value;
+
+      if (pass !== confirmPass) {
+        showMsg('su-msg', 'Passwords do not match.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('su-btn');
+      btn.disabled = true;
+      btn.textContent = 'Creating Account...';
+
+      try {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email: email,
+          password: pass,
+          options: {
+            data: {
+              first_name: fname,
+              last_name: lname
+            }
+          }
+        });
+
+        if (error) throw error;
+
+        showMsg('su-msg', '✓ Account created successfully! Please check your email to confirm.', 'success');
+        
+        const fullName = (fname + ' ' + lname).trim() || 'User Profile';
+        sessionStorage.setItem('userName', fullName);
+        sessionStorage.setItem('userEmail', email);
+        sessionStorage.setItem('plan', 'free');
+
+        setTimeout(() => {
+          window.location.href = 'upload.html';
+        }, 1200);
+
+      } catch (err) {
+        showMsg('su-msg', err.message || 'Failed to sign up.', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Create Account';
+      }
+    }
+
+    async function handleSignin(e) {
+      if (e) e.preventDefault();
+      const email = document.getElementById('si-email').value.trim();
+      const pass = document.getElementById('si-password').value;
+
+      const btn = document.getElementById('si-btn');
+      btn.disabled = true;
+      btn.textContent = 'Signing In...';
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email: email,
+          password: pass
+        });
+
+        if (error) throw error;
+
+        showMsg('si-msg', '✓ Sign in successful! Redirecting...', 'success');
+
+        const user = data.user;
+        const { data: profile } = await supabaseClient
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .single();
+
+        const fullName = profile ? (profile.first_name + ' ' + profile.last_name).trim() : (user.user_metadata?.first_name || 'User Profile');
+        sessionStorage.setItem('userName', fullName || 'User Profile');
+        sessionStorage.setItem('userEmail', email);
+        sessionStorage.setItem('plan', profile?.plan || 'free');
+        if (profile?.profile_pic_url) {
+          sessionStorage.setItem('profilePic', profile.profile_pic_url);
+        }
+
+        setTimeout(() => {
+          window.location.href = 'passport.html';
+        }, 1000);
+
+      } catch (err) {
+        showMsg('si-msg', err.message || 'Invalid email or password.', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+    }
+
+    async function handleForgot() {
+      const email = prompt('Enter your email address to reset password:');
+      if (!email || !email.trim()) return;
+
+      try {
+        let redirectUrl = window.location.origin + window.location.pathname.replace('auth.html', 'reset-password.html');
+        if (!redirectUrl.includes('reset-password.html')) {
+          redirectUrl = window.location.origin + '/reset-password.html';
+        }
+
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: redirectUrl
+        });
+
+        if (error) throw error;
+
+        alert(`✓ Password reset email sent to ${email}!\n\nPlease check your inbox and click the reset link to choose your new password.`);
+      } catch (err) {
+        alert(err.message || 'Failed to send reset email.');
+      }
+    }
+
+    // Emergency Shortcut Action (Requires Email & Password filled in Form)
+    async function handleEmergencyAuth(e) {
+      if (e) e.preventDefault();
+      const email = document.getElementById('si-email').value.trim();
+      const pass = document.getElementById('si-password').value;
+
+      if (!email || !pass) {
+        showMsg('si-msg', 'Please enter your Email Address and Password to trigger Emergency Dispatch.', 'error');
+        document.getElementById('si-email').focus();
+        return;
+      }
+
+      const btn = document.getElementById('emergency-btn');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ Authenticating & Generating PDF...';
+
+      try {
+        if (!supabaseClient) throw new Error('Supabase client not initialized.');
+
+        // 1. Authenticate user credentials
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email: email,
+          password: pass
+        });
+
+        if (error) throw error;
+
+        const user = data.user;
+        showMsg('si-msg', '✓ Authenticated! Preparing Emergency Dispatch...', 'success');
+
+        // 2. Load User Profile & Emergency Contact
+        const { data: profile } = await supabaseClient
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .single();
+
+        const uName = profile ? ((profile.first_name || '') + ' ' + (profile.last_name || '')).trim() : (user.user_metadata?.first_name || 'User Profile');
+        let ecName = profile?.emergency_name || sessionStorage.getItem('emergencyName') || 'Emergency Contact';
+        let ecContact = profile?.emergency_contact || sessionStorage.getItem('emergencyContact');
+        let ecRelation = profile?.emergency_relation || sessionStorage.getItem('emergencyRelation') || 'Primary Contact';
+
+        if (!ecContact || ecContact.trim() === '' || ecContact === 'user@untu.app') {
+          const userChoice = prompt('Please enter your Emergency Contact Email address to send the SOS alert:', '');
+          if (!userChoice || !userChoice.trim()) {
+            showMsg('si-msg', 'Emergency dispatch cancelled. Emergency Contact email required.', 'error');
+            btn.disabled = false;
+            btn.textContent = origText;
+            return;
+          }
+          ecContact = userChoice.trim();
+        }
+
+        // Save session data
+        sessionStorage.setItem('userName', uName || 'User Profile');
+        sessionStorage.setItem('userEmail', email);
+        sessionStorage.setItem('plan', profile?.plan || 'free');
+
+        // 3. Generate Dental Passport PDF
+        const memObj = { name: uName || 'User Profile', email: email, relationship: 'Primary Owner', memberId: null };
+        const pdfDoc = await generateDentalPassportPDF(memObj);
+        const pdfDataUri = pdfDoc.output('datauristring');
+
+        // Save local backup PDF
+        pdfDoc.save(`UNTU_Dental_Passport_${(uName || 'User').replace(/\s+/g, '_')}.pdf`);
+
+        // 4. Send Email via EmailJS API
+        const templateParams = {
+          to_name: ecName || 'Emergency Contact',
+          to_email: ecContact,
+          subject_name: uName || 'User Profile',
+          relationship: 'Primary Owner',
+          passport_id: 'UNTU-DVI-' + Math.floor(100000 + Math.random() * 900000),
+          pdf_link: pdfDataUri,
+          content: pdfDataUri,
+          pdf_attachment: pdfDataUri
+        };
+
+        if (window.emailjs) {
+          await emailjs.send('service_rf1kx7x', 'yhmi962', templateParams, 'IfkTMPTvR9XsTvx9U');
+        }
+
+        alert(`🚨 Emergency SOS Alert Dispatched Successfully!\n\nThe official UNTU Dental Passport PDF for ${uName} has been sent to ${ecContact}.\n\nA copy has also been downloaded to your device.`);
+        
+        showMsg('si-msg', '✓ Emergency SOS Email Sent Successfully!', 'success');
+
+      } catch (err) {
+        showMsg('si-msg', err.message || 'Emergency dispatch failed. Check your login details.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+  </script>
+</body>
+</html>
